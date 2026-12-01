@@ -13,6 +13,7 @@ def _attendre(tid, uid, statut_final, delai=5):
     raise AssertionError(f"statut {statut_final} non atteint : {t.etat(tid, uid)}")
 
 
+
 def test_tache_reussie_et_isolation_proprietaire(tmp_path):
     t.configurer(tmp_path)
     tid = t.lancer(lambda: (b"PK-contenu", "x.xlsx", "application/x"), proprietaire=7, libelle="test")

@@ -8,7 +8,9 @@ import { Stats, Pipeline } from "../components/Sections.jsx";
 import { getPlans } from "../api.js";
 import { CONTENT } from "../content.js";
 import Logo from "../components/Logo.jsx";
-import heroImg from "../assets/hero-bg.svg";
+import heroImg from "../assets/hero-building.jpg";
+import officeBgImg from "../assets/audit-office-bg.jpg";
+import teamBgImg from "../assets/accounting-team-bg.jpg";
 
 const fmt = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
 
@@ -44,16 +46,14 @@ const Words = ({ text, start }) => text.split(" ").map((w, i) => (
 ));
 
 const Hero = () => (
-  <section className="hero" id="top">
-    <div className="hero-img" style={{ backgroundImage: `url(${heroImg})` }} aria-hidden="true" />
-    <Background variant="light" />
-    <div className="wrap">
-      <span className="badge"><span className="dot" />Nouveau · La suite AXIOME pour la campagne 2026–2027</span>
-      <h1><Words text="Augmentez" start={150} /><br /><span className="accent"><Words text="vos missions d'audit." start={350} /></span></h1>
-      <p className="sub">Un écosystème intelligent et intégré, conçu pour les commissaires aux comptes — du FEC à la certification.</p>
+  <section className="hero ax-hero-photo" id="top" style={{ backgroundImage: `linear-gradient(95deg, rgba(11,21,51,0.92) 0%, rgba(11,21,51,0.72) 52%, rgba(11,21,51,0.28) 100%), url(${heroImg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
+    <div className="wrap" style={{ position: "relative", zIndex: 2, color: "#fff" }}>
+      <span className="badge" style={{ background: "rgba(255,255,255,0.14)", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}><span className="dot" />Nouveau · La suite AXIOME pour la campagne 2026–2027</span>
+      <h1 style={{ color: "#fff" }}><Words text="L'audit augmenté," start={150} /><br /><span className="accent" style={{ color: "#38BDF8" }}><Words text="maîtrisé et documenté." start={350} /></span></h1>
+      <p className="sub" style={{ color: "#E2E8F0" }}>Audit, expertise comptable, fiscalité, consolidation et durabilité. Une plateforme unique pour piloter toutes vos missions avec rigueur, efficacité et sérénité.</p>
       <div className="hero-cta">
-        <RouterLink to="/inscription" className="btn btn-primary">Créer un compte</RouterLink>
-        <a href="#process" className="btn btn-light">Comment ça marche</a>
+        <RouterLink to="/inscription" className="btn btn-primary" style={{ background: "#06B6D4", borderColor: "#06B6D4", color: "#0B1533", fontWeight: 700 }}>Découvrir AXIOME →</RouterLink>
+        <a href="#process" className="btn btn-light" style={{ background: "rgba(255,255,255,0.14)", color: "#fff", borderColor: "rgba(255,255,255,0.3)" }}>Comment ça marche</a>
       </div>
       <HeroVisual />
     </div>
@@ -61,7 +61,7 @@ const Hero = () => (
 );
 
 const Trust = ({ standards }) => (
-  <section className="trust">
+  <section className="trust" style={{ backgroundImage: `linear-gradient(rgba(248,250,252,0.84), rgba(248,250,252,0.88)), url(${teamBgImg})`, backgroundSize: "cover", backgroundPosition: "center" }}>
     <div className="wrap">
       <div className="lbl">Conçu pour le commissariat aux comptes</div>
       <div className="marquee"><div className="marquee-track">

@@ -1,0 +1,275 @@
+﻿=== main.py
+routes_confirmations,
+routes_import,
+from app.api.scope import garde_cycle, garde_mission
+app.include_router(routes_acceptation.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_planification.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_risques.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_confirmations.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_import.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_excel.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_seuils.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_analyse.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_fraude.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_rapports.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_taches.router_missions, dependencies=[Depends(garde_mission)])
+=== test FEC cloisonne
+
+
+def test_import_fec_refuse_d_ecraser_sans_confirmation(client, db_session):
+    h = _headers(client); mid = _mission(db_session)
+    assert _post_fec(client, h, mid, FEC_OK).status_code == 200
+    autre = _fec(("606000", "Achats", "500,00", "0,00"), ("401000", "Fournisseurs", "0,00", "500,00"))
+    r = _post_fec(client, h, mid, autre)
+    assert r.status_code == 409
+    assert db_session.query(LigneBalance).filter_by(mission_id=mid).count() == 4      # rien n'a Ã©tÃ© touchÃ©
+    assert _post_fec(client, h, mid, autre, confirmer=True).status_code == 200
+    assert db_session.query(LigneBalance).filter_by(mission_id=mid).count() == 2
+
+
+def test_import_fec_illisible_ne_detruit_pas_la_balance(client, db_session):
+    h = _headers(client); mid = _mission(db_session)
+    assert _post_fec(client, h, mid, FEC_OK).status_code == 200
+    r = _post_fec(client, h, mid, b"ceci n'est pas un FEC\nloin de la", confirmer=True)
+    assert r.status_code == 422
+    assert db_session.query(LigneBalance).filter_by(mission_id=mid).count() == 4
+
+
+def test_import_fec_mauvais_format(client, db_session):
+    h = _headers(client); mid = _mission(db_session)
+    assert _post_fec(client, h, mid, FEC_OK, nom="releve.pdf").status_code == 422
+
+
+def test_import_fec_encodage_latin1(client, db_session):
+    h = _headers(client); mid = _mission(db_session)
+    fec = _fec(("512000", "Banque SociÃ©tÃ© GÃ©nÃ©rale", "100,00", "0,00"), ("101000", "Capital", "0,00", "100,00"))
+    r = _post_fec(client, h, mid, fec.decode("utf-8").encode("latin-1"))
+    assert r.status_code == 200 and r.json()["nb_comptes"] == 2
+
+
+def test_import_fec_cloisonne_par_cabinet(client, db_session):
+    h = _headers(client); autre = _mission(db_session, autre_cabinet=True)
+    assert _post_fec(client, h, autre, FEC_OK).status_code == 404
+
+
+# ---------------------------------------------------------------- circularisation
+
+def test_circularisation_cycle_complet(client, db_session):
+    h = _headers(client); mid = _mission(db_session)
+    cid = client.post(f"/missions/{mid}/confirmations", headers=h,
+                      json={"tiers": "BNP Paribas", "type_tiers": "banque"}).json()["id"]
+    lst = client.get(f"/missions/{mid}/confirmations", headers=h).json()
+    assert lst[0]["statut"] == "envoyee" and lst[0]["cree_le"]
+    assert client.post(f"/missions/{mid}/confirmations/{cid}/relancer", headers=h).json()["statut"] == "relancee"
+    assert client.post(f"/missions/{mid}/confirmations/{cid}/recue", headers=h).json()["statut"] == "recue"
+    assert client.post(f"/missions/{mid}/confirmations/{cid}/relancer", headers=h).status_code == 409
+    assert client.delete(f"/missions/{mid}/confirmations/{cid}", headers=h).status_code == 204
+=== test_hardening
+"""Phase 9 â€” durcissement : sondes, en-tÃªtes de sÃ©curitÃ©, garde-fous de config."""
+from __future__ import annotations
+
+import pytest
+
+from app.core.config import Settings, verifier_configuration
+
+
+def test_readyz_ok(client):
+    r = client.get("/readyz")
+    assert r.status_code == 200 and r.json()["status"] == "ready"
+
+
+def test_security_headers(client):
+    r = client.get("/healthz")
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["X-Frame-Options"] == "DENY"
+    assert r.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+
+
+def test_config_prod_valide_ne_leve_pas():
+    s = Settings(environment="production", secret_key="k" * 64,
+                 admin_password="MotDePasseFort!2026",
+                 database_url="postgresql+psycopg2://u:p@db:5432/axiome",
+                 payment_sandbox=False)  # le paiement de test est interdit en production
+    verifier_configuration(s)  # ne doit pas lever
+
+
+def test_config_prod_refuse_paiement_de_test():
+    s = Settings(environment="production", secret_key="k" * 64, admin_password="MotDePasseFort!2026",
+                 database_url="postgresql+psycopg2://u:p@db:5432/axiome", payment_sandbox=True)
+    with pytest.raises(RuntimeError, match="PAYMENT_SANDBOX"):
+        verifier_configuration(s)
+
+
+def test_config_prod_refuse_valeurs_par_defaut():
+    s = Settings(environment="production")  # secret/admin/sqlite par dÃ©faut
+    with pytest.raises(RuntimeError) as exc:
+        verifier_configuration(s)
+    msg = str(exc.value)
+    assert "SECRET_KEY" in msg and "ADMIN_PASSWORD" in msg and "SQLite" in msg
+
+
+def test_config_dev_permissif():
+    verifier_configuration(Settings(environment="development"))  # rien en dev
+=== service des taches
+--- C:\Users\LENOVO\Documents\Axome\backend\app\api\routes_taches.py
+"""TÃ¢ches de fond : lancement d'un traitement lourd, suivi et rÃ©cupÃ©ration du rÃ©sultat."""
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import Response
+
+from app.api.deps import get_current_user, require_permission
+from app.core.database import SessionLocal
+from app.models.user import User
+from app.services import editions_service, taches_service
+from app.services.audit_service import journaliser
+from app.services.excel_service import generer_dossier_xlsx
+
+_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+# MontÃ© avec la garde de cloisonnement par mission (cf. main.py).
+router_missions = APIRouter(prefix="/missions/{mission_id}/excel", tags=["taches"])
+# Suivi des tÃ¢ches : rÃ©servÃ© Ã  leur propriÃ©taire.
+router = APIRouter(prefix="/taches", tags=["taches"])
+
+
+@router_missions.post("/dossier-complet/async", status_code=status.HTTP_202_ACCEPTED)
+def lancer_dossier_complet(mission_id: int, user: User = Depends(require_permission("report:generate"))) -> dict:
+    """GÃ©nÃ¨re le classeur complet en arriÃ¨re-plan (utile pour les grosses missions)."""
+    nom_user = user.nom_complet or user.email
+    uid = user.id
+
+    def travail() -> tuple[bytes, str, str]:
+        db = SessionLocal()  # session propre au thread
+        try:
+            contenu = generer_dossier_xlsx(db, mission_id, edite_par=nom_user)
+            journaliser(db, user_id=uid, action="excel.dossier.async", objet="mission", detail=str(mission_id))
+            editions_service.enregistrer(db, mission_id, "dossier-complet", "xlsx", nom_user)
+            db.commit()
+            return contenu, f"dossier_complet_M{mission_id}.xlsx", _XLSX
+        finally:
+            db.close()
+
+    tid = taches_service.lancer(travail, uid, f"Dossier complet â€” mission {mission_id}")
+    return {"id": tid, "statut": "en_cours", "suivi": f"/taches/{tid}"}
+
+
+@router.get("/{tache_id}")
+def suivre(tache_id: str, user: User = Depends(get_current_user)) -> dict:
+    e = taches_service.etat(tache_id, user.id, user.has_role("SUPERADMIN"))
+    if not e:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "TÃ¢che introuvable")
+    return e
+
+
+@router.get("/{tache_id}/resultat")
+def recuperer(tache_id: str, user: User = Depends(get_current_user)) -> Response:
+    r = taches_service.resultat(tache_id, user.id, user.has_role("SUPERADMIN"))
+    if not r:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "RÃ©sultat indisponible (tÃ¢che inconnue ou non terminÃ©e)")
+    contenu, nom, mime = r
+    return Response(contenu, media_type=mime, headers={"Content-Disposition": f'attachment; filename="{nom}"'})
+--- C:\Users\LENOVO\Documents\Axome\backend\app\services\taches_service.py
+"""Traitements lourds en tÃ¢che de fond (gÃ©nÃ©ration de gros classeurs, etc.).
+
+Principe : la requÃªte HTTP rend la main tout de suite avec un identifiant de tÃ¢che ; le travail
+s'exÃ©cute dans un thread du processus, le rÃ©sultat est Ã©crit sur disque (volume partagÃ©), et le
+front interroge GET /taches/{id} jusqu'Ã  l'Ã©tat Â« termine Â».
+
+L'Ã©tat est stockÃ© dans des fichiers JSON : il est donc lisible depuis n'importe quel worker qui
+partage le mÃªme volume `storage`. Limite connue : si le processus qui exÃ©cute la tÃ¢che s'arrÃªte
+(redÃ©marrage), la tÃ¢che reste Â« en_cours Â» â€” elle est alors dÃ©clarÃ©e Â« echec Â» aprÃ¨s `DELAI_MAX_S`.
+Pour de trÃ¨s gros volumes, remplacer ce module par une file dÃ©diÃ©e (RQ/Celery) en gardant la mÃªme API.
+"""
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Callable
+
+DELAI_MAX_S = 30 * 60
+CONSERVATION_S = 24 * 3600
+_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="axiome-tache")
+_base: Path | None = None
+
+
+def configurer(dossier: str | Path) -> None:
+    """Fixe le dossier des tÃ¢ches (tests) ; par dÃ©faut `<storage_dir>/taches`."""
+    global _base
+    _base = Path(dossier)
+    _base.mkdir(parents=True, exist_ok=True)
+
+
+def _dossier() -> Path:
+    global _base
+    if _base is None:
+        from app.core.config import settings  # import tardif : module testable sans configuration
+        configurer(Path(settings.storage_dir) / "taches")
+    return _base  # type: ignore[return-value]
+
+
+def _ecrire_etat(tid: str, etat: dict) -> None:
+    chemin = _dossier() / f"{tid}.json"
+    tmp = chemin.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(etat, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, chemin)  # Ã©criture atomique
+
+
+def _lire_etat(tid: str) -> dict | None:
+    if not tid.isalnum():  # empÃªche toute traversÃ©e de chemin
+        return None
+    chemin = _dossier() / f"{tid}.json"
+    if not chemin.exists():
+        return None
+    try:
+        return json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _nettoyer() -> None:
+    limite = time.time() - CONSERVATION_S
+    for p in _dossier().glob("*"):
+        try:
+            if p.stat().st_mtime < limite:
+                p.unlink()
+        except OSError:
+            pass
+
+
+def lancer(travail: Callable[[], tuple[bytes, str, str]], proprietaire: int, libelle: str) -> str:
+    """DÃ©marre `travail()` en arriÃ¨re-plan. `travail` renvoie (contenu, nom_fichier, type_mime)."""
+    _nettoyer()
+    tid = secrets.token_hex(12)
+    _ecrire_etat(tid, {"id": tid, "statut": "en_cours", "proprietaire": proprietaire,
+                       "libelle": libelle, "debut": time.time()})
+
+    def _run() -> None:
+        try:
+            contenu, nom, mime = travail()
+            (_dossier() / f"{tid}.bin").write_bytes(contenu)
+            _ecrire_etat(tid, {"id": tid, "statut": "termine", "proprietaire": proprietaire,
+                               "libelle": libelle, "fichier": nom, "mime": mime,
+                               "taille": len(contenu), "fin": time.time()})
+        except Exception as exc:  # noqa: BLE001 â€” l'erreur est restituÃ©e au demandeur
+            _ecrire_etat(tid, {"id": tid, "statut": "echec", "proprietaire": proprietaire,
+                               "libelle": libelle, "erreur": str(exc)[:500], "fin": time.time()})
+
+    _executor.submit(_run)
+=== test des taches relance seul
+            e = t.etat(tid, uid)
+            if e and e["statut"] == statut_final:
+                return e
+            time.sleep(0.05)
+>       raise AssertionError(f"statut {statut_final} non atteint : {t.etat(tid, uid)}")
+E       AssertionError: statut echec non atteint : {'id': '55cc00d98b26d7a84573a431', 'statut': 'en_cours', 'libelle': 'boom', 'debut': 1794573271.4930015}
+
+tests\test_taches_service.py:13: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_taches_service.py::test_tache_reussie_et_isolation_proprietaire
+FAILED tests/test_taches_service.py::test_tache_en_echec_restitue_l_erreur - ...
+2 failed, 2 passed in 11.37s

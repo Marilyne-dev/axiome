@@ -78,4 +78,51 @@
 .app-content{background:radial-gradient(700px 320px at 100% 0%,rgba(47,91,255,.05),transparent 70%)}
 
 @media (max-width:1000px){.hero-banner{grid-template-columns:1fr;padding:28px 24px}.hero-scene{display:none}.actions-row{grid-template-columns:1fr}}
+
+/* ===== AXIOME Maquette Dashboard ===== */
+.ax-dash-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.ax-dash-head h1{font-family:var(--disp);font-size:26px;letter-spacing:-.5px;margin:0}
+.ax-dash-actions{display:flex;gap:10px}
+.ax-kpis{margin-bottom:20px}
+.ax-kpi .kpi-sub{font-size:11.5px;color:var(--slate);margin-top:2px}
+.ax-grid-3{display:grid;grid-template-columns:1fr 1fr .9fr;gap:18px;margin-bottom:20px}
+.ax-grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-bottom:20px}
+.ax-donut-row{display:flex;align-items:center;gap:20px;padding:6px 0}
+.ax-ring-pct{font-family:var(--disp);font-size:22px;color:var(--ink)}
+.ax-leg{list-style:none;display:grid;gap:8px;flex:1;padding:0;margin:0}
+.ax-leg li{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.ax-leg i{width:10px;height:10px;border-radius:50%;flex:none}
+.ax-leg b{margin-left:auto;font-family:var(--disp)}
+.ax-deadlines{list-style:none;display:grid;gap:10px;padding:0;margin:0}
+.ax-deadlines li{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ax-deadlines li:last-child{border-bottom:0}
+.ax-date-tag{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--blue-50);color:var(--blue-d);flex:none}
+.ax-date-tag.t-1{background:#FEE2E2;color:#B91C1C}
+.ax-date-tag.t-2{background:#FEF3C7;color:#B45309}
+.ax-date-tag.t-3{background:#D1FAE5;color:#047857}
+.ax-activity{list-style:none;display:grid;gap:12px;padding:0;margin:0}
+.ax-activity li{display:flex;align-items:flex-start;gap:12px;font-size:13.5px}
+.ax-activity b{display:block;font-size:13.5px}.ax-activity small{color:var(--slate);font-size:12px}
+.ax-act-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.ax-act-dot.blue{background:#2F5BFF}.ax-act-dot.green{background:#10B981}.ax-act-dot.amber{background:#F59E0B}
+.ax-esg-card{position:relative;border-radius:var(--rad);overflow:hidden;min-height:175px;display:flex;align-items:flex-end;padding:22px;color:#fff;
+  background:linear-gradient(135deg,#0B1533 0%,#14532D 55%,#047857 100%);box-shadow:var(--shadow-s)}
+.ax-esg-overlay{position:absolute;inset:0;background:radial-gradient(280px 160px at 85% 20%,rgba(16,185,129,.38),transparent 70%)}
+.ax-esg-body{position:relative;z-index:1}
+.ax-esg-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18);margin-bottom:8px}
+.ax-esg-body h3{font-family:var(--disp);font-size:19px;margin:0 0 4px}
+.ax-esg-body p{font-size:13px;color:#D1FAE5;margin:0 0 12px;max-width:34ch}
+@media (max-width:1100px){.ax-grid-3,.ax-grid-2,.ax-mission-grid{grid-template-columns:1fr}}
+.ax-mission-grid{display:grid;grid-template-columns:1.1fr .8fr 1.1fr;gap:18px}
+.ax-cycles-bars{display:grid;gap:10px;margin-top:8px}
+.ax-cycle-row{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;font-size:13px}
+.ax-bar-track{height:8px;border-radius:999px;background:var(--bg);overflow:hidden}
+.ax-bar-fill{height:100%;border-radius:999px}
+.ax-cycle-pct{text-align:right;font-family:var(--disp);font-size:12.5px}
+.ax-risk-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.ax-risk-badge{font-family:var(--disp);font-size:22px;font-weight:800;padding:8px 18px;border-radius:12px;margin-top:6px}
+.ax-risk-badge.t-red{background:#FEE2E2;color:#B91C1C}
+.ax-risk-badge.t-amber{background:#FEF3C7;color:#B45309}
+.ax-risk-badge.t-green{background:#D1FAE5;color:#047857}
+.ax-ariana-card{background:linear-gradient(160deg,#fff,#F4F7FF)}
 @media (prefers-reduced-motion:reduce){.hb-mesh,.hs-float,.hs-orb,.hs-dot,.hs-spark,.wave,.hs-line,.hs-bar,.hs-prog{animation:none}.hs-line{stroke-dashoffset:0}.kx,.action{opacity:1;animation:none}}

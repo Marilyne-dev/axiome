@@ -17,30 +17,77 @@ const RATIOS = [["liquidite_generale", "Liquidité générale"], ["autonomie_fin
 
 const Sans = ({ children }) => <div className="empty-tab"><p>{children}</p></div>;
 
-function Apercu({ m, reload }) {
+const CYCLES_DEMO = [
+  ["Banque", 100, "#2F5BFF"],
+  ["Ventes", 85, "#0EA5E9"],
+  ["Achats", 70, "#F59E0B"],
+  ["Immobilisations", 60, "#7C5CFC"],
+  ["Paie", 90, "#10B981"],
+  ["Fiscalité", 75, "#06B6D4"],
+];
+
+function Apercu({ m, reload, onTab }) {
   const faits = m.diligences.filter((d) => d.fait).length;
   const [busy, setBusy] = useState(0);
   const toggle = async (d) => { setBusy(d.id); try { await basculerDiligence(m.id, d.id); await reload(); } finally { setBusy(0); } };
+  const risqueNiveau = m.nb_risques > 3 ? "Élevé" : m.nb_risques > 0 ? "Modéré" : "Faible";
+  const risqueTone = m.nb_risques > 3 ? "red" : m.nb_risques > 0 ? "amber" : "green";
   return (
-    <div className="grid-2">
-      <div className="app-card">
-        <h3>Diligences — {m.type_libelle}</h3>
-        <div className="prog-line"><Progress value={faits} max={m.diligences.length} /><span>{faits} / {m.diligences.length}</span></div>
-        <ul className="checklist">{m.diligences.map((d) => (
-          <li key={d.id}><label><input type="checkbox" checked={d.fait} disabled={busy === d.id} onChange={() => toggle(d)} /><span className={d.fait ? "done" : ""}>{d.libelle}</span></label></li>))}</ul>
+    <>
+      <div className="ax-mission-grid">
+        <div className="app-card">
+          <div className="card-h"><h3>Cycles d'audit</h3><span className="chip">{m.referentiel}</span></div>
+          <div className="ax-cycles-bars">
+            {CYCLES_DEMO.map(([nom, pct, col]) => (
+              <div key={nom} className="ax-cycle-row">
+                <span className="ax-cycle-name">{nom}</span>
+                <div className="ax-bar-track"><div className="ax-bar-fill" style={{ width: `${pct}%`, background: col }} /></div>
+                <b className="ax-cycle-pct">{pct}%</b>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="app-card ax-risk-card">
+          <div className="card-h"><h3>Risque global</h3></div>
+          <div className={`ax-risk-badge t-${risqueTone}`}>{risqueNiveau}</div>
+          <p className="muted" style={{ fontSize: 13, margin: "8px 0 14px" }}>{m.nb_risques} risque(s) identifié(s) sur le dossier.</p>
+          <button type="button" className="link-soft" style={{ background: "none", border: 0, cursor: "pointer", padding: 0 }} onClick={() => onTab("risques")}>
+            Voir la cartographie →
+          </button>
+        </div>
+
+        <div className="app-card">
+          <div className="card-h"><h3>Prochaines étapes</h3><span className="chip">{faits} / {m.diligences.length}</span></div>
+          <div className="prog-line"><Progress value={faits} max={m.diligences.length} /></div>
+          <ul className="checklist">{m.diligences.map((d) => (
+            <li key={d.id}><label><input type="checkbox" checked={d.fait} disabled={busy === d.id} onChange={() => toggle(d)} /><span className={d.fait ? "done" : ""}>{d.libelle}</span></label></li>))}</ul>
+        </div>
       </div>
-      <div className="app-card">
-        <h3>Dossier</h3>
-        <dl className="facts">
-          <dt>Client</dt><dd>{m.client.raison_sociale}</dd><dt>Exercice</dt><dd>{m.exercice || "—"}</dd>
-          <dt>Référentiel</dt><dd><span className="mono tag">{m.referentiel}</span></dd><dt>Pays · devise</dt><dd>{m.pays} · {m.devise}</dd>
-          <dt>Base normative</dt><dd>{m.base_normative || "—"}</dd><dt>Livrable</dt><dd>{m.livrable || "—"}</dd>
-          <dt>Balance importée</dt><dd>{m.balance.nb_lignes ? `${nb(m.balance.nb_lignes)} lignes` : "Pas encore"}</dd>
-          <dt>Seuil de signification</dt><dd>{m.seuils ? `${nb(m.seuils.signification)} ${m.devise}` : "Non calculé"}</dd>
-          <dt>Risques identifiés</dt><dd>{m.nb_risques}</dd>
-        </dl>
+
+      <div className="ax-grid-2" style={{ marginTop: 18 }}>
+        <div className="app-card">
+          <h3>Dossier</h3>
+          <dl className="facts">
+            <dt>Client</dt><dd>{m.client.raison_sociale}</dd><dt>Exercice</dt><dd>{m.exercice || "—"}</dd>
+            <dt>Référentiel</dt><dd><span className="mono tag">{m.referentiel}</span></dd><dt>Pays · devise</dt><dd>{m.pays} · {m.devise}</dd>
+            <dt>Base normative</dt><dd>{m.base_normative || "—"}</dd><dt>Livrable</dt><dd>{m.livrable || "—"}</dd>
+            <dt>Balance importée</dt><dd>{m.balance.nb_lignes ? `${nb(m.balance.nb_lignes)} lignes` : "Pas encore"}</dd>
+            <dt>Seuil de signification</dt><dd>{m.seuils ? `${nb(m.seuils.signification)} ${m.devise}` : "Non calculé"}</dd>
+          </dl>
+        </div>
+
+        <div className="app-card ax-ariana-card">
+          <div className="card-h"><h3>Assistant IA — ARIANA</h3><span className="chip">IA intégrée</span></div>
+          <p style={{ fontSize: 14, margin: "8px 0 14px" }}>
+            {m.balance.nb_lignes
+              ? `Analyse prête sur ${nb(m.balance.nb_lignes)} lignes de balance. Détection d'anomalies et rédaction assistée disponibles.`
+              : "Importez une balance pour activer la détection d'anomalies et l'assistance rédactionnelle ARIANA."}
+          </p>
+          <Link to="/espace/assistant" className="btn btn-primary">Voir les détails →</Link>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -146,22 +193,33 @@ function Fraude({ m }) {
   );
 }
 
-const ONGLETS = [["apercu", "Aperçu"], ["acceptation", "Acceptation"], ["planification", "Planification"], ["risques", "Risques"], ["balance", "Balance"], ["seuils", "Seuils"], ["analyse", "Analyse"], ["fraude", "Fraude"], ["rapports", "Rapports"], ["modules", "Modules"]];
+const ONGLETS = [["apercu", "Synthèse"], ["acceptation", "Acceptation"], ["planification", "Planification"], ["risques", "Risques"], ["balance", "Balance"], ["seuils", "Seuils"], ["analyse", "Analyse"], ["fraude", "Fraude"], ["rapports", "Rapports"], ["modules", "Modules"]];
 
 export default function MissionDetail() {
   const { id } = useParams(); const [tab, setTab] = useState("apercu");
   const { data: m, error, status, loading, reload } = useAsync(() => getMission(id), [id]);
   return (
     <>
-      <div className="page-head"><div><p className="eyebrow"><Link to="/espace/missions">← Missions</Link></p><h1>{m ? m.intitule : "Mission"}</h1>
-        {m && <p className="muted">{m.client.raison_sociale} · Exercice {m.exercice || "—"} · {m.type_libelle}</p>}</div></div>
+      <div className="page-head">
+        <div>
+          <p className="eyebrow"><Link to="/espace/missions">Missions</Link> &gt; Mission n°{id}</p>
+          <h1>{m ? m.intitule : "Mission"}</h1>
+          {m && <p className="muted">{m.client.raison_sociale} · Exercice {m.exercice || "—"} · {m.type_libelle}</p>}
+        </div>
+        {m && (
+          <div className="ax-dash-actions">
+            <span className="chip" style={{ alignSelf: "center" }}>{m.statut}</span>
+            <button type="button" className="btn btn-primary" onClick={() => setTab("rapports")}>Actions →</button>
+          </div>
+        )}
+      </div>
       {status === 402 && <Verrou />}
       {error && status !== 402 && <ErrorBox message={error} onRetry={reload} />}
       {loading && !m && <Loading />}
       {m && (<>
         <div className="phases">{PHASES.map(([c, l], i) => <span key={c} className={`phase${m.statut === c ? " on" : ""}`}><em>{i + 1}</em>{l}</span>)}</div>
         <div className="tabs">{ONGLETS.map(([c, l]) => <button key={c} className={tab === c ? "on" : ""} onClick={() => setTab(c)}>{l}</button>)}</div>
-        {tab === "apercu" && <Apercu m={m} reload={reload} />}
+        {tab === "apercu" && <Apercu m={m} reload={reload} onTab={setTab} />}
         {tab === "acceptation" && <Acceptation m={m} reload={reload} />}
         {tab === "planification" && <Planification m={m} />}
         {tab === "risques" && <Risques m={m} />}

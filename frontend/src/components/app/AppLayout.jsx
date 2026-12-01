@@ -38,6 +38,10 @@ export default function AppLayout() {
       <div className="app-main">
         <header className="app-top">
           <button className="burger2" onClick={() => setOpen(true)} aria-label="Menu"><Icon d={ICONS.menu} /></button>
+          <div className="top-search" style={{ flex: 1, maxWidth: 380, marginRight: "auto" }}>
+            <input type="search" placeholder="Rechercher une mission, un client..." aria-label="Rechercher"
+              style={{ width: "100%", padding: "8px 14px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--bg)", fontSize: 13.5 }} />
+          </div>
           <button type="button" className="lang-switch" onClick={() => setLang(lang === "fr" ? "en" : "fr")} aria-label="Language">{t("lang.switch")}</button>
           <div className="top-user"><div className="avatar">{initiales}</div>
             <div><b>{user.nom_complet || user.email}</b><small>{user.roles.join(", ")}</small></div></div>
