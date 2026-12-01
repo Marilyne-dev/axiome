@@ -1,19 +1,5 @@
-
-_sauvegarde_correctif/
-deploy/.env.production
-deploy/sauvegardes/
-
-_sauvegarde_correctif/
-deploy/.env.production
-deploy/sauvegardes/
-
-_sauvegarde_correctif/
-deploy/.env.production
-deploy/sauvegardes/
-
-# Ne jamais versionner
-_sauvegarde_*/
-backend/storage/
-*.bak
-
-/package-lock.json
+axiome.db
+storage/
+tmp_test_debug/
+diagnostic*.txt
+resultat_*.txt
