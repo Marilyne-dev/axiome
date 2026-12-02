@@ -1,0 +1,198 @@
+/* ===== AXIOME Phase 2 — Synthèse mission (maquette validée client) =====
+   Disposition 2 zones : contenu principal + colonne latérale.
+   Importé uniquement depuis MissionDetail.jsx. */
+
+/* --- Grille synthèse --- */
+.p2-synthese {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 18px;
+  align-items: start;
+}
+.p2-main,
+.p2-side {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.p2-main > .app-card,
+.p2-side > .app-card {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+/* --- Cycles d'audit (barres réelles) --- */
+.p2-synthese .ax-cycle-row {
+  grid-template-columns: minmax(0, 130px) minmax(0, 1fr) 42px;
+}
+.p2-synthese .ax-cycle-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Jauge de risque global (demi-cercle SVG) --- */
+.p2-gauge {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 2px;
+  padding-top: 6px;
+}
+.p2-gauge svg {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.p2-gauge-level {
+  font-family: var(--disp);
+  font-size: 21px;
+  font-weight: 800;
+  margin-top: -34px;
+}
+.p2-gauge-level.t-faible { color: #047857; }
+.p2-gauge-level.t-modere { color: #B45309; }
+.p2-gauge-level.t-eleve { color: #EA7B1E; }
+.p2-gauge-level.t-critique { color: #B91C1C; }
+.p2-gauge-level.t-aucun { color: var(--slate); }
+.p2-gauge-score {
+  font-size: 12.5px;
+  color: var(--slate);
+}
+.p2-gauge-link {
+  margin-top: 10px;
+  justify-self: center;
+}
+
+/* --- Listes de documents (récents + pièces jointes) --- */
+.p2-docs {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.p2-doc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  font-size: 13.5px;
+}
+.p2-doc-row:last-child { border-bottom: 0; }
+.p2-doc-ico {
+  flex: none;
+  min-width: 38px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  background: var(--blue-50);
+  color: var(--blue-d);
+}
+.p2-doc-ico.k-pdf { background: #FEE2E2; color: #B91C1C; }
+.p2-doc-ico.k-xls { background: #D1FAE5; color: #047857; }
+.p2-doc-ico.k-doc { background: #DBEAFE; color: #1D4ED8; }
+.p2-doc-ico.k-img { background: #FEF3C7; color: #B45309; }
+.p2-doc-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.p2-doc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.p2-doc-meta {
+  font-size: 12px;
+  color: var(--slate);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.p2-doc-size {
+  flex: none;
+  font-size: 12px;
+  color: var(--slate);
+  font-family: var(--mono);
+}
+.p2-docs-scroll {
+  max-height: 420px;
+  overflow-y: auto;
+}
+.p2-card-link {
+  margin-top: 12px;
+  display: inline-block;
+}
+button.p2-card-link {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+/* --- Matrice des risques dans la synthèse --- */
+.p2-matrix .heat { min-width: 0; }
+.p2-matrix-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+/* --- Avatars d'équipe (en-tête mission) --- */
+.p2-team {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  padding-left: 8px;
+}
+.p2-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--indigo));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 12px;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(11, 21, 51, .25);
+  margin-left: -8px;
+  flex: none;
+}
+.p2-avatar:first-child { margin-left: 0; }
+.p2-avatar.p2-more {
+  background: var(--bg-2, #E7ECF4);
+  color: var(--ink-2, #33415C);
+  font-size: 11px;
+}
+
+/* --- Responsive --- */
+@media (max-width: 1100px) {
+  /* La colonne latérale passe sous le contenu principal. */
+  .p2-synthese { grid-template-columns: minmax(0, 1fr); }
+  .p2-side { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .p2-synthese,
+  .p2-main,
+  .p2-side { grid-template-columns: minmax(0, 1fr); }
+  .p2-synthese .ax-cycle-row {
+    grid-template-columns: minmax(0, 84px) minmax(0, 1fr) 36px;
+    gap: 8px;
+  }
+  .p2-gauge svg { width: 190px; }
+  .p2-doc-size { display: none; }
+  .p2-team { padding-left: 0; }
+}

@@ -1,13 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Dossier LCB‑FT · {{ client.raison_sociale }}{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span></div>
-  <nav><a class="link" href="/vue/lcbft">{{ t('nav.back_file', lang) }}s LCB‑FT</a>
-       <a class="link" href="/vue/langue/{{ 'en' if lang == 'fr' else 'fr' }}">{{ 'EN' if lang == 'fr' else 'FR' }}</a>
-       <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a></nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/vue/lcbft">{{ t('nav.back_file', lang) }}s LCB‑FT</a></p>
   <div class="mission-head"><h1>🔒 {{ client.raison_sociale }}</h1>
     <div class="chips">
       <span class="niv {% if d.niveau_risque=='eleve' %}niv-critique{% elif d.niveau_risque=='faible' %}niv-faible{% else %}niv-modere{% endif %}">Risque {{ d.niveau_risque }}</span>

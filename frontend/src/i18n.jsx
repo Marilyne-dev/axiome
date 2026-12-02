@@ -5,6 +5,8 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 export const DICT = {
   fr: {
     "nav.dashboard": "Tableau de bord", "nav.clients": "Clients", "nav.missions": "Missions", "nav.subscription": "Abonnement",
+    "nav.documents": "Documents", "nav.evidence": "Preuves", "nav.risks": "Risques", "nav.reviews": "Revues",
+    "nav.reports": "Rapports", "nav.billing": "Facturation", "nav.settings": "Paramètres", "nav.cabinetSelect": "Cabinet",
     "nav.assistant": "Assistant IA", "nav.cabinet": "Modules du cabinet", "nav.inMission": "Dans une mission",
     "nav.inMissionHint": "Cycles, FEC, rapprochement, TVA, DSN, CSRD, fusion…", "nav.inMissionTab": "onglet « Modules »",
     "nav.logout": "Se déconnecter", "lang.switch": "English",
@@ -22,6 +24,8 @@ export const DICT = {
   },
   en: {
     "nav.dashboard": "Dashboard", "nav.clients": "Clients", "nav.missions": "Engagements", "nav.subscription": "Subscription",
+    "nav.documents": "Documents", "nav.evidence": "Evidence", "nav.risks": "Risks", "nav.reviews": "Reviews",
+    "nav.reports": "Reports", "nav.billing": "Billing", "nav.settings": "Settings", "nav.cabinetSelect": "Firm",
     "nav.assistant": "AI assistant", "nav.cabinet": "Firm modules", "nav.inMission": "Inside an engagement",
     "nav.inMissionHint": "Cycles, FEC, bank reconciliation, VAT, payroll, CSRD, merger…", "nav.inMissionTab": "“Modules” tab",
     "nav.logout": "Sign out", "lang.switch": "Français",

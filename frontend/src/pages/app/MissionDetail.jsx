@@ -1,13 +1,17 @@
 import { Fragment, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import useAsync from "../../components/app/useAsync.js";
-import { basculerDiligence, calculerSeuils, getAnalyse, getBenford, getControles, getIndicateursFraude, getMission, getRevue, importerBalance } from "../../api.js";
+import { basculerDiligence, calculerSeuils, getAnalyse, getBenford, getControles, getIndicateursFraude, getMission, getRevue, getScoreFraude, importerBalance } from "../../api.js";
 import { ErrorBox, Loading, Progress, Verrou } from "../../components/app/ui.jsx";
-import Risques from "./missionTabs/Risques.jsx";
+import Risques, { Heat } from "./missionTabs/Risques.jsx";
+import "./mission-phase2.css";
 import Planification from "./missionTabs/Planification.jsx";
 import Acceptation from "./missionTabs/Acceptation.jsx";
 import Rapports from "./missionTabs/Rapports.jsx";
 import Modules from "./missionTabs/Modules.jsx";
+import Circularisation from "./missionTabs/Circularisation.jsx";
+import Recommandations from "./missionTabs/Recommandations.jsx";
+import Messages from "./missionTabs/Messages.jsx";
 
 const nb = (v, d = 0) => (v == null ? "—" : new Intl.NumberFormat("fr-FR", { maximumFractionDigits: d }).format(v));
 const PHASES = [["acceptation", "Acceptation"], ["planification", "Planification"], ["realisation", "Réalisation"], ["finalisation", "Finalisation"]];
@@ -17,44 +21,117 @@ const RATIOS = [["liquidite_generale", "Liquidité générale"], ["autonomie_fin
 
 const Sans = ({ children }) => <div className="empty-tab"><p>{children}</p></div>;
 
-const CYCLES_DEMO = [
-  ["Banque", 100, "#2F5BFF"],
-  ["Ventes", 85, "#0EA5E9"],
-  ["Achats", 70, "#F59E0B"],
-  ["Immobilisations", 60, "#7C5CFC"],
-  ["Paie", 90, "#10B981"],
-  ["Fiscalité", 75, "#06B6D4"],
-];
+/* Phase 2 — palette stable des barres de cycles (couleur par index). */
+const CYCLE_COLORS = ["#2F5BFF", "#0EA5E9", "#F59E0B", "#7C5CFC", "#10B981", "#06B6D4"];
+
+const RISQUE_LABELS = { faible: "Faible", modere: "Modéré", eleve: "Élevé", critique: "Critique", aucun: "Aucun risque" };
+
+const fmtDate = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+};
+
+const fmtTaille = (octets) => {
+  if (octets == null) return "—";
+  if (octets < 1024) return `${octets} o`;
+  if (octets < 1024 * 1024) return `${nb(octets / 1024, 1)} Ko`;
+  return `${nb(octets / (1024 * 1024), 1)} Mo`;
+};
+
+/* Icône document : pastille portant l'extension (ou le type GED à défaut). */
+const docBadge = (doc) => {
+  const ext = (doc.nom || "").includes(".") ? doc.nom.split(".").pop().toLowerCase() : "";
+  const label = (ext || doc.type_doc || "doc").slice(0, 4).toUpperCase();
+  const kind = ext === "pdf" || doc.type_doc === "pdf" ? "k-pdf"
+    : ["xls", "xlsx", "csv"].includes(ext) ? "k-xls"
+    : ["doc", "docx", "odt"].includes(ext) ? "k-doc"
+    : ["png", "jpg", "jpeg", "gif", "webp"].includes(ext) ? "k-img" : "";
+  return { label, kind };
+};
+
+const initiales = (nom) => (nom || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
+/* Jauge demi-cercle : zones verte (0-8) / orange (9-15) / rouge (16-25),
+   arc proportionnel et aiguille positionnés sur score_max / 25. */
+function RisqueGauge({ risque }) {
+  const score = Math.max(0, Math.min(25, risque?.score_max || 0));
+  const ratio = score / 25;
+  const R = 78;
+  const C = 100;
+  const CY = 102;
+  const LEN = Math.PI * R;
+  const zones = [
+    { from: 0, to: 9 / 25, col: "#10B981" },
+    { from: 9 / 25, to: 16 / 25, col: "#F59E0B" },
+    { from: 16 / 25, to: 1, col: "#EF4444" },
+  ];
+  const arc = "M 22 102 A 78 78 0 0 1 178 102";
+  const ang = Math.PI * (1 - ratio);
+  const nx = C + 56 * Math.cos(ang);
+  const ny = CY - 56 * Math.sin(ang);
+  const niveau = risque?.niveau || "aucun";
+  return (
+    <div className="p2-gauge">
+      <svg viewBox="0 0 200 112" role="img" aria-label={`Risque global : ${RISQUE_LABELS[niveau] || niveau}, score maximal ${score} sur 25`}>
+        {zones.map((z) => (
+          <path key={z.col} d={arc} fill="none" stroke={z.col} strokeWidth="15" strokeLinecap="butt" opacity=".28"
+            strokeDasharray={`${Math.max(0, (z.to - z.from) * LEN - 3)} ${LEN}`} strokeDashoffset={-z.from * LEN} />
+        ))}
+        {ratio > 0 && (
+          <path d={arc} fill="none" stroke="#2F5BFF" strokeWidth="15" strokeLinecap="round" opacity=".9"
+            strokeDasharray={`${ratio * LEN} ${LEN}`} strokeDashoffset="0" />
+        )}
+        <line x1={C} y1={CY} x2={nx} y2={ny} stroke="#0B1533" strokeWidth="3.5" strokeLinecap="round" />
+        <circle cx={C} cy={CY} r="6.5" fill="#0B1533" />
+      </svg>
+      <div className={`p2-gauge-level t-${niveau}`}>{RISQUE_LABELS[niveau] || niveau}</div>
+      <div className="p2-gauge-score">Score maximal : {score} / 25</div>
+    </div>
+  );
+}
 
 function Apercu({ m, reload, onTab }) {
   const faits = m.diligences.filter((d) => d.fait).length;
   const [busy, setBusy] = useState(0);
   const toggle = async (d) => { setBusy(d.id); try { await basculerDiligence(m.id, d.id); await reload(); } finally { setBusy(0); } };
-  const risqueNiveau = m.nb_risques > 3 ? "Élevé" : m.nb_risques > 0 ? "Modéré" : "Faible";
-  const risqueTone = m.nb_risques > 3 ? "red" : m.nb_risques > 0 ? "amber" : "green";
+  const cycles = m.cycles || [];
+  const documents = m.documents || [];
+  const risque = m.risque_global || { niveau: "aucun", score_max: 0, nb: m.nb_risques || 0 };
+  const nbRisques = risque.nb ?? m.nb_risques ?? 0;
+  const heatTotal = (m.heatmap?.matrice || []).reduce((s, row) => s + (row || []).reduce((a, v) => a + (v || 0), 0), 0);
+  const nbAnomalies = m.nb_anomalies || 0;
+  /* Lien ARIANA : l'onglet « Fraude » est l'écran de détection d'anomalies de la
+     mission (Benford, indicateurs) — c'est lui qui porte les anomalies, pas
+     l'assistant général. Sans balance ni anomalie, on renvoie vers l'import. */
+  const arianaTab = nbAnomalies > 0 || m.balance.nb_lignes ? "fraude" : "balance";
   return (
-    <>
-      <div className="ax-mission-grid">
+    <div className="p2-synthese">
+      <div className="p2-main">
         <div className="app-card">
           <div className="card-h"><h3>Cycles d'audit</h3><span className="chip">{m.referentiel}</span></div>
-          <div className="ax-cycles-bars">
-            {CYCLES_DEMO.map(([nom, pct, col]) => (
-              <div key={nom} className="ax-cycle-row">
-                <span className="ax-cycle-name">{nom}</span>
-                <div className="ax-bar-track"><div className="ax-bar-fill" style={{ width: `${pct}%`, background: col }} /></div>
-                <b className="ax-cycle-pct">{pct}%</b>
-              </div>
-            ))}
-          </div>
+          {cycles.length ? (
+            <div className="ax-cycles-bars">
+              {cycles.map((c, i) => (
+                <div key={c.id} className="ax-cycle-row">
+                  <span className="ax-cycle-name" title={c.libelle}>{c.libelle}</span>
+                  <div className="ax-bar-track"><div className="ax-bar-fill" style={{ width: `${c.avancement || 0}%`, background: CYCLE_COLORS[i % CYCLE_COLORS.length] }} /></div>
+                  <b className="ax-cycle-pct">{c.avancement || 0}%</b>
+                </div>
+              ))}
+            </div>
+          ) : <p className="muted" style={{ marginTop: 8 }}>Aucun cycle pour cette mission.</p>}
         </div>
 
-        <div className="app-card ax-risk-card">
+        <div className="app-card">
           <div className="card-h"><h3>Risque global</h3></div>
-          <div className={`ax-risk-badge t-${risqueTone}`}>{risqueNiveau}</div>
-          <p className="muted" style={{ fontSize: 13, margin: "8px 0 14px" }}>{m.nb_risques} risque(s) identifié(s) sur le dossier.</p>
-          <button type="button" className="link-soft" style={{ background: "none", border: 0, cursor: "pointer", padding: 0 }} onClick={() => onTab("risques")}>
-            Voir la cartographie →
-          </button>
+          <RisqueGauge risque={risque} />
+          <p className="muted" style={{ fontSize: 13, margin: "8px 0 4px", textAlign: "center" }}>{nbRisques} risque(s) identifié(s) sur le dossier.</p>
+          <div style={{ textAlign: "center" }}>
+            <button type="button" className="link-soft p2-gauge-link" style={{ background: "none", border: 0, cursor: "pointer", padding: 0 }} onClick={() => onTab("risques")}>
+              Voir la cartographie →
+            </button>
+          </div>
         </div>
 
         <div className="app-card">
@@ -63,9 +140,26 @@ function Apercu({ m, reload, onTab }) {
           <ul className="checklist">{m.diligences.map((d) => (
             <li key={d.id}><label><input type="checkbox" checked={d.fait} disabled={busy === d.id} onChange={() => toggle(d)} /><span className={d.fait ? "done" : ""}>{d.libelle}</span></label></li>))}</ul>
         </div>
-      </div>
 
-      <div className="ax-grid-2" style={{ marginTop: 18 }}>
+        <div className="app-card">
+          <div className="card-h"><h3>Documents récents</h3>{documents.length > 0 && <span className="chip">{documents.length}</span>}</div>
+          {documents.length ? (
+            <>
+              <ul className="p2-docs">
+                {documents.slice(0, 5).map((d) => { const b = docBadge(d); return (
+                  <li key={d.id} className="p2-doc-row">
+                    <span className={`p2-doc-ico ${b.kind}`}>{b.label}</span>
+                    <span className="p2-doc-main">
+                      <span className="p2-doc-name" title={d.nom}>{d.nom}</span>
+                      <span className="p2-doc-meta">{fmtDate(d.date)}{d.cycle_code ? ` · Cycle ${d.cycle_code}` : ""}</span>
+                    </span>
+                  </li>); })}
+              </ul>
+              <button type="button" className="link-soft p2-card-link" onClick={() => onTab("modules")}>Voir tout →</button>
+            </>
+          ) : <p className="muted" style={{ marginTop: 8 }}>Aucun document pour cette mission.</p>}
+        </div>
+
         <div className="app-card">
           <h3>Dossier</h3>
           <dl className="facts">
@@ -80,14 +174,43 @@ function Apercu({ m, reload, onTab }) {
         <div className="app-card ax-ariana-card">
           <div className="card-h"><h3>Assistant IA — ARIANA</h3><span className="chip">IA intégrée</span></div>
           <p style={{ fontSize: 14, margin: "8px 0 14px" }}>
-            {m.balance.nb_lignes
-              ? `Analyse prête sur ${nb(m.balance.nb_lignes)} lignes de balance. Détection d'anomalies et rédaction assistée disponibles.`
-              : "Importez une balance pour activer la détection d'anomalies et l'assistance rédactionnelle ARIANA."}
+            {nbAnomalies > 0
+              ? `${nbAnomalies} anomalie(s) détectée(s) sur les conclusions de cycles.`
+              : m.balance.nb_lignes
+                ? `Aucune anomalie signalée sur les conclusions de cycles. Analyse prête sur ${nb(m.balance.nb_lignes)} lignes de balance : détection d'anomalies et rédaction assistée disponibles.`
+                : "Aucune anomalie signalée sur les conclusions de cycles. Importez une balance pour activer la détection d'anomalies et l'assistance rédactionnelle ARIANA."}
           </p>
-          <Link to="/espace/assistant" className="btn btn-primary">Voir les détails →</Link>
+          <button type="button" className="btn btn-primary" onClick={() => onTab(arianaTab)}>Voir les détails →</button>
         </div>
       </div>
-    </>
+
+      <aside className="p2-side">
+        <div className="app-card">
+          <div className="card-h"><h3>Pièces jointes</h3>{documents.length > 0 && <span className="chip">{documents.length}</span>}</div>
+          {documents.length ? (
+            <ul className="p2-docs p2-docs-scroll">
+              {documents.map((d) => { const b = docBadge(d); return (
+                <li key={d.id} className="p2-doc-row">
+                  <span className={`p2-doc-ico ${b.kind}`}>{b.label}</span>
+                  <span className="p2-doc-main">
+                    <span className="p2-doc-name" title={d.nom}>{d.nom}</span>
+                    <span className="p2-doc-meta">{d.type_doc || "Document"}{d.cycle_code ? ` · Cycle ${d.cycle_code}` : ""} · {fmtDate(d.date)}</span>
+                  </span>
+                  <span className="p2-doc-size">{fmtTaille(d.taille)}</span>
+                </li>); })}
+            </ul>
+          ) : <p className="muted" style={{ marginTop: 8 }}>Aucune pièce jointe pour cette mission.</p>}
+          <button type="button" className="btn btn-primary p2-card-link" onClick={() => onTab("modules")}>Importer un fichier</button>
+        </div>
+
+        <div className="app-card p2-matrix">
+          <div className="card-h"><h3>Matrice des risques</h3><span className="chip">{heatTotal} risque(s)</span></div>
+          <Heat matrice={m.heatmap?.matrice} />
+          {!heatTotal && <p className="muted p2-matrix-note">Aucun risque cartographié.</p>}
+          <button type="button" className="link-soft p2-card-link" onClick={() => onTab("risques")}>Voir la cartographie →</button>
+        </div>
+      </aside>
+    </div>
   );
 }
 
@@ -171,9 +294,23 @@ function Analyse({ m }) {
 
 function Fraude({ m }) {
   const b = useAsync(() => getBenford(m.id)); const ind = useAsync(() => getIndicateursFraude(m.id));
+  const sc = useAsync(() => getScoreFraude(m.id));
   if (!m.balance.nb_lignes) return <Sans>Importez d'abord la balance pour lancer les tests de détection.</Sans>;
   return (
     <>
+      {sc.data && sc.data.score != null && (
+        <div className="app-card"><h3>Score de risque de fraude — {sc.data.score} / 100 ({sc.data.niveau})</h3>
+          <p className="muted">Score calculé localement par des règles explicables — chaque point est justifié ci-dessous. Ce n'est pas un jugement d'audit.</p>
+          <div className="prog-line"><Progress value={sc.data.score} max={100} tone={sc.data.score >= 75 ? "red" : sc.data.score >= 25 ? "warn" : "green"} /><span>{sc.data.score} / 100</span></div>
+          {sc.data.facteurs?.length > 0 && (<div className="table-scroll"><table className="app-table">
+            <thead><tr><th>Facteur</th><th className="r">Points</th><th>Explication</th></tr></thead>
+            <tbody>{sc.data.facteurs.map((f) => <tr key={f.code}><td><b>{f.libelle}</b></td><td className="r">+{f.points}</td><td>{f.explication}</td></tr>)}</tbody></table></div>)}
+          {sc.data.anomalies?.length > 0 && (<>
+            <h4 style={{ margin: "14px 0 6px" }}>Anomalies expliquées ({sc.data.anomalies.length})</h4>
+            <ul style={{ margin: 0, paddingLeft: 18 }}>{sc.data.anomalies.map((a, i) => <li key={i} style={{ marginBottom: 4 }}><b>{a.type}</b> — {a.detail} <span className="muted">({a.explication}{a.montant != null ? ` · ${nb(a.montant)} ${m.devise}` : ""})</span></li>)}</ul>
+          </>)}
+        </div>
+      )}
       <div className="app-card"><h3>Loi de Benford — premier chiffre des soldes</h3>
         {b.error && <p className="alert ko">{b.error}</p>}
         {b.data && (b.data.exploitable ? (<>
@@ -193,10 +330,11 @@ function Fraude({ m }) {
   );
 }
 
-const ONGLETS = [["apercu", "Synthèse"], ["acceptation", "Acceptation"], ["planification", "Planification"], ["risques", "Risques"], ["balance", "Balance"], ["seuils", "Seuils"], ["analyse", "Analyse"], ["fraude", "Fraude"], ["rapports", "Rapports"], ["modules", "Modules"]];
+const ONGLETS = [["apercu", "Synthèse"], ["acceptation", "Acceptation"], ["planification", "Planification"], ["risques", "Risques"], ["balance", "Balance"], ["seuils", "Seuils"], ["analyse", "Analyse"], ["fraude", "Fraude"], ["confirmations", "Confirmations"], ["recommandations", "Recommandations"], ["messages", "Messages"], ["rapports", "Rapports"], ["modules", "Modules"]];
 
 export default function MissionDetail() {
-  const { id } = useParams(); const [tab, setTab] = useState("apercu");
+  const { id } = useParams(); const [sp] = useSearchParams();
+  const [tab, setTab] = useState(() => { const t = sp.get("tab"); return ONGLETS.some(([c]) => c === t) ? t : "apercu"; });
   const { data: m, error, status, loading, reload } = useAsync(() => getMission(id), [id]);
   return (
     <>
@@ -208,6 +346,14 @@ export default function MissionDetail() {
         </div>
         {m && (
           <div className="ax-dash-actions">
+            {m.equipe?.length > 0 && (
+              <div className="p2-team" aria-label="Équipe de la mission">
+                {m.equipe.slice(0, 4).map((e) => (
+                  <span key={e.user_id} className="p2-avatar" title={e.role_mission ? `${e.nom} — ${e.role_mission}` : e.nom}>{initiales(e.nom)}</span>
+                ))}
+                {m.equipe.length > 4 && <span className="p2-avatar p2-more" title={`${m.equipe.length - 4} membre(s) supplémentaire(s)`}>+{m.equipe.length - 4}</span>}
+              </div>
+            )}
             <span className="chip" style={{ alignSelf: "center" }}>{m.statut}</span>
             <button type="button" className="btn btn-primary" onClick={() => setTab("rapports")}>Actions →</button>
           </div>
@@ -227,6 +373,9 @@ export default function MissionDetail() {
         {tab === "seuils" && <Seuils m={m} reload={reload} />}
         {tab === "analyse" && <Analyse m={m} />}
         {tab === "fraude" && <Fraude m={m} />}
+        {tab === "confirmations" && <Circularisation m={m} />}
+        {tab === "recommandations" && <Recommandations m={m} />}
+        {tab === "messages" && <Messages m={m} />}
         {tab === "rapports" && <Rapports m={m} />}
         {tab === "modules" && <Modules m={m} />}
       </>)}

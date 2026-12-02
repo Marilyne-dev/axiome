@@ -56,3 +56,4 @@ from app.models.rapprochement import RapprochementBancaire  # noqa: E402,F401
 from app.models.veille import VeilleReglementaire  # noqa: E402,F401
 
 from app.models.conversation_ia import ConversationIA, MessageIA  # noqa: E402,F401
+from app.models.portail_message import MessagePortail  # noqa: E402,F401

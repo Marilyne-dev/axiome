@@ -46,6 +46,52 @@ const Liste = ({ titre, icone, onAdd, vide, children }) => (
   </div>
 );
 
+/* Vue Gantt (module 4) : période de la mission et jalons positionnés sur l'axe du temps. */
+function Gantt({ plan }) {
+  const jalons = (plan.jalons || []).filter((j) => j.echeance);
+  const dates = [plan.date_debut, plan.date_fin, ...jalons.map((j) => j.echeance)].filter(Boolean).map((d) => new Date(d).getTime());
+  if (!dates.length) {
+    return (
+      <div className="app-card"><div className="card-h"><h3>Gantt</h3><span className="chip">Planification</span></div>
+        <div className="empty-tab"><p>Définissez la période de la mission et des jalons datés pour afficher le Gantt.</p></div></div>
+    );
+  }
+  const min = Math.min(...dates); const max = Math.max(...dates);
+  const span = Math.max(max - min, 86400000);
+  const pos = (d) => Math.min(100, Math.max(0, ((new Date(d).getTime() - min) / span) * 100));
+  const auj = Date.now();
+  const aujPos = auj >= min && auj <= max ? pos(new Date(auj).toISOString()) : null;
+  return (
+    <div className="app-card">
+      <div className="card-h"><h3>Gantt</h3><span className="chip">{date(new Date(min).toISOString())} → {date(new Date(max).toISOString())}</span></div>
+      <div style={{ padding: "14px 16px 18px", position: "relative" }}>
+        {plan.date_debut && plan.date_fin && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+            <span style={{ width: 170, fontSize: 13, fontWeight: 600 }}>Mission</span>
+            <div style={{ position: "relative", flex: 1, height: 18, background: "var(--bg)", borderRadius: 8 }}>
+              <div style={{ position: "absolute", left: `${pos(plan.date_debut)}%`, width: `${Math.max(2, pos(plan.date_fin) - pos(plan.date_debut))}%`, top: 2, height: 14, borderRadius: 7, background: "linear-gradient(90deg,#16275C,#2E9CCA)" }} />
+            </div>
+          </div>
+        )}
+        {jalons.map((j) => {
+          const [lib, cl] = STATUTS[j.statut] || [j.statut, "none"];
+          return (
+            <div key={j.id} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+              <span style={{ width: 170, fontSize: 13 }}>{j.libelle} <small className="muted">({lib})</small></span>
+              <div style={{ position: "relative", flex: 1, height: 18, background: "var(--bg)", borderRadius: 8 }}>
+                <div title={`${j.libelle} — ${date(j.echeance)}`} style={{ position: "absolute", left: `calc(${pos(j.echeance)}% - 7px)`, top: 2, width: 14, height: 14, borderRadius: 4, transform: "rotate(45deg)", background: cl === "ok" ? "#2FA84F" : cl === "warn" ? "#E8A33D" : "#8A93A6" }} />
+              </div>
+              <small className="muted" style={{ width: 92, textAlign: "right" }}>{date(j.echeance)}</small>
+            </div>
+          );
+        })}
+        {aujPos != null && <div aria-hidden="true" style={{ position: "absolute", top: 8, bottom: 8, left: `calc(180px + (100% - 196px) * ${aujPos / 100})`, width: 2, background: "#D9534F", opacity: 0.6 }} />}
+        {!jalons.length && <p className="muted" style={{ margin: 0 }}>Aucun jalon daté : ajoutez des jalons pour les voir sur l'axe du temps.</p>}
+      </div>
+    </div>
+  );
+}
+
 export default function Planification({ m }) {
   const p = useAsync(() => getPlanification(m.id), [m.id]);
   const c = useAsync(getCollaborateurs);
@@ -75,6 +121,7 @@ export default function Planification({ m }) {
             {d.equipe.length ? <ul className="people">{d.equipe.map((a) => { const n = noms[a.user_id] || `Collaborateur #${a.user_id}`; return <li key={a.id}><span className="avatar sm">{n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span><div><b>{n}</b><small>{(ROLES.find(([v]) => v === a.role_mission) || [, a.role_mission])[1]}</small></div><em>{nb(a.heures_estimees, 1)} h</em></li>; })}</ul> : null}
           </Liste>
         </div>
+        <Gantt plan={d} />
         <Liste titre="Budget" onAdd={() => setDlg("budget")} vide="Aucune ligne de budget. Ajoutez les postes de dépense prévus.">
           {d.budget.length ? <div className="table-scroll"><table className="app-table"><thead><tr><th>Poste</th><th className="r">Montant</th></tr></thead>
             <tbody>{d.budget.map((b) => <tr key={b.id}><td><b>{b.poste}</b></td><td className="r">{nb(b.montant)} {b.devise}</td></tr>)}

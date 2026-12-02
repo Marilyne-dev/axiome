@@ -14,7 +14,7 @@ const NIV5 = [[1, "1 · Très faible"], [2, "2 · Faible"], [3, "3 · Moyen"], [
 
 const Pastille = ({ score }) => { const [l, c] = NIVEAUX[niveau(score)]; return <span className={`badge b-${c}`}>{l} · {score}</span>; };
 
-function Heat({ matrice }) {
+export function Heat({ matrice }) {
   return (
     <div className="heat">
       <div className="heat-y">Impact</div>

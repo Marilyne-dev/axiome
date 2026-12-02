@@ -1,7 +1,7 @@
 """Objets transverses du dossier d'audit + journal d'audit inaltérable."""
 from __future__ import annotations
 
-from sqlalchemy import Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin
@@ -31,6 +31,8 @@ class Document(Base, TimestampMixin):
     taille: Mapped[int] = mapped_column(Integer, default=0)               # octets
     content_type: Mapped[str] = mapped_column(String(120), default="")
     cycle_code: Mapped[str] = mapped_column(String(30), default="")       # rattachement cycle (optionnel)
+    version: Mapped[int] = mapped_column(Integer, default=1)              # versionning GED (module 16)
+    racine_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)  # id du document racine (v1)
     uploaded_by: Mapped[int | None] = mapped_column(Integer, nullable=True)  # id utilisateur (sans FK, souplesse SQLite)
     texte_extrait: Mapped[str] = mapped_column(Text, default="")           # OCR / extraction (recherche plein texte)
     ocr_statut: Mapped[str] = mapped_column(String(20), default="non_traite")  # non_traite|ok|vide|indisponible|erreur|non_supporte
@@ -72,6 +74,8 @@ class Confirmation(Base, TimestampMixin):
     tiers: Mapped[str] = mapped_column(String(180), default="")
     type_tiers: Mapped[str] = mapped_column(String(40), default="banque")
     statut: Mapped[str] = mapped_column(String(30), default="envoyee")
+    nb_relances: Mapped[int] = mapped_column(Integer, default=0)
+    derniere_relance_at: Mapped[object | None] = mapped_column(DateTime, nullable=True)
 
 
 class Recommendation(Base, TimestampMixin):
@@ -83,6 +87,10 @@ class Recommendation(Base, TimestampMixin):
     constat: Mapped[str] = mapped_column(Text, default="")
     recommandation: Mapped[str] = mapped_column(Text, default="")
     statut: Mapped[str] = mapped_column(String(30), default="ouverte")
+    priorite: Mapped[str] = mapped_column(String(20), default="normale")
+    responsable: Mapped[str] = mapped_column(String(120), default="")
+    echeance: Mapped[object | None] = mapped_column(Date, nullable=True)
+    plan_action: Mapped[str] = mapped_column(Text, default="")
 
 
 class Threshold(Base, TimestampMixin):

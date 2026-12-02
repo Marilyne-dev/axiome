@@ -590,9 +590,18 @@ footer{background:var(--ink);color:#9FB1C4;padding:56px 0 30px;margin-top:84px}
 .app-scrim{display:none}
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
 @media (max-width:820px){
-  .app-side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.25s;width:280px}.app-side.open{transform:none}
+  .app-side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.25s;width:min(280px,86vw)}.app-side.open{transform:none}
   .app-scrim.app-scrim{display:block;position:fixed;inset:0;background:rgba(11,21,51,.5);z-index:35}
-  .burger2{display:flex}.app-content{padding:22px 16px}.app-top{padding:0 16px}.kpis{grid-template-columns:1fr}
+  .burger2{display:flex;flex:none}.app-content{padding:22px 16px}.app-top{padding:0 16px}
+  /* Tableaux : défilement horizontal interne uniquement, jamais la page */
+  .table-scroll{max-width:100%;-webkit-overflow-scrolling:touch}
+  .table-scroll .app-table{min-width:560px}
+}
+/* Petit mobile / Android 360-560px : KPI en 1 colonne (2 colonnes trop serrées),
+   contenu resserré. Entre 561 et 1000px, .kpis reste en 2 colonnes (règle 1000px). */
+@media (max-width:560px){
+  .kpis{grid-template-columns:1fr}
+  .app-content{padding:18px 12px}
 }
 @media (prefers-reduced-motion:reduce){.app-content,.skeleton,.prog i{animation:none;transition:none}}
 

@@ -1,15 +1,9 @@
 {% extends "base.html" %}
 {% block title %}CSRD — {{ mission.intitule }} · AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span></div>
-  <nav>
-    <a class="link" href="/missions/{{ mission.id }}/vue">← Mission</a>
-    <span class="pill">{{ user.nom_complet or user.email }}</span>
-    <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a>
-  </nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/missions/{{ mission.id }}/vue">← Mission</a></p>
   <div class="mission-head">
     <div>
       <div class="eyebrow">Durabilité · CSRD / ESRS</div>

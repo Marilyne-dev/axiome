@@ -11,6 +11,13 @@ import MissionDetail from "./pages/app/MissionDetail.jsx";
 import Abonnement from "./pages/app/Abonnement.jsx";
 import Assistant from "./pages/app/Assistant.jsx";
 import ModulesHub from "./pages/app/ModulesHub.jsx";
+import Documents from "./pages/app/Documents.jsx";
+import Preuves from "./pages/app/Preuves.jsx";
+import RisquesPage from "./pages/app/RisquesPage.jsx";
+import Revues from "./pages/app/Revues.jsx";
+import RapportsPage from "./pages/app/RapportsPage.jsx";
+import Facturation from "./pages/app/Facturation.jsx";
+import Parametres from "./pages/app/Parametres.jsx";
 import { LangProvider } from "./i18n.jsx";
 import { PaiementRetour, PaiementPage } from "./pages/Paiement.jsx";
 
@@ -43,6 +50,13 @@ export default function App() {
           <Route path="abonnement" element={<Abonnement />} />
           <Route path="assistant" element={<Assistant />} />
           <Route path="modules" element={<ModulesHub />} />
+          <Route path="documents" element={<Documents />} />
+          <Route path="preuves" element={<Preuves />} />
+          <Route path="risques" element={<RisquesPage />} />
+          <Route path="revues" element={<Revues />} />
+          <Route path="rapports" element={<RapportsPage />} />
+          <Route path="facturation" element={<Facturation />} />
+          <Route path="parametres" element={<Parametres />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

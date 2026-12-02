@@ -126,14 +126,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .btn-sm.danger:hover{background:#fdecee;color:var(--red)}
 
 /* ============================ CHROME APP ============================ */
-.topbar{display:flex;justify-content:space-between;align-items:center;
-  background:rgba(255,255,255,.9);backdrop-filter:blur(8px);color:var(--ink);
-  padding:.85rem 1.6rem;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.topbar .brand-name{color:var(--ink)}
-.topbar .brand-mark{color:var(--gold)}
-.topbar nav{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-.topbar .link{color:var(--slate);font-weight:600;font-size:.9rem;padding:.3rem .5rem;border-radius:8px}
-.topbar .link:hover{color:var(--blue);background:var(--blue-soft)}
 .pill{background:var(--blue-soft);color:var(--blue-deep);padding:.28rem .7rem;border-radius:var(--radius-pill);font-size:.76rem;font-weight:600}
 .pill-role{background:linear-gradient(180deg,#f5e6b8,var(--gold));color:#3a2e00;font-weight:800}
 .container{max-width:1120px;margin:1.8rem auto;padding:0 1.4rem}
@@ -263,3 +255,131 @@ hr{border:0;border-top:1px solid var(--line-2);margin:1rem 0}
 .brand-name{display:none}
 .auth-card .brand{justify-content:center}
 .auth-card .brand-mark{width:150px;height:38px}
+
+/* ============================ SHELL APPLICATIF (Phase 1 — unification) ============================
+   Un seul shell pour toutes les pages métier Jinja, aligné sur la maquette /
+   le shell React : sidebar navy dégradée, barre supérieure translucide,
+   contenu centré. Les pages publiques (sans `user`) ne passent pas par ce shell. */
+:root{
+  --navy:#0B1533;          /* fond sidebar / encre profonde (= --ink) */
+  --navy-2:#16275C;        /* bas du dégradé sidebar */
+  --teal:#0E7490;          /* accent teal maquette */
+  --cyan:#06B6D4;          /* accent cyan maquette */
+  --cyan-soft:#38BDF8;     /* accent cyan clair (landing) */
+  --side-w:262px;
+}
+.ax-shell{display:flex;align-items:stretch;min-height:100vh}
+.ax-side{width:var(--side-w);flex:0 0 var(--side-w);position:sticky;top:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:.4rem;padding:1.3rem 1rem 1.1rem;color:#fff;
+  background:linear-gradient(170deg,var(--navy) 0%,var(--navy-2) 100%)}
+.ax-brand{display:flex;align-items:center;gap:.6rem;padding:.2rem .5rem 1.1rem}
+.ax-brand-dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:1rem;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 8px 18px rgba(6,182,212,.35)}
+.ax-brand-name{font-weight:850;letter-spacing:.16em;font-size:1.05rem;color:#fff}
+.ax-nav{display:flex;flex-direction:column;gap:.2rem}
+.ax-nav-section{margin:1.1rem .5rem .35rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;
+  font-size:.68rem;color:#8fa1c7}
+.ax-side .ax-link{display:block;padding:11px 14px;border-radius:12px;color:#C5D0E8;font-weight:600;font-size:.93rem;
+  transition:background .12s ease,color .12s ease}
+.ax-side .ax-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.ax-side .ax-link.on,.ax-side a.on{background:var(--blue);color:#fff}
+.ax-side-foot{margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,.12)}
+.ax-user{display:flex;align-items:center;gap:.6rem;padding:0 .4rem .7rem}
+.ax-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));color:#fff;font-weight:800;font-size:.82rem}
+.ax-user-name{font-weight:700;font-size:.9rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-side-actions{display:flex;gap:.5rem}
+.ax-side-action{flex:1;text-align:center;padding:.5rem .6rem;border-radius:10px;font-weight:700;font-size:.85rem;
+  color:#C5D0E8;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.ax-side-action:hover{background:rgba(255,255,255,.13);color:#fff}
+.ax-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.ax-top{height:68px;flex:0 0 68px;display:flex;align-items:center;gap:1rem;padding:0 1.6rem;
+  background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:10}
+.ax-search{display:flex;align-items:center;gap:.5rem;flex:1;max-width:460px;margin:0;
+  background:#fbfcfe;border:1px solid var(--line);border-radius:var(--radius-pill);padding:.45rem .9rem}
+.ax-search-icon{color:var(--slate);font-size:1.05rem;line-height:1}
+.ax-search input{flex:1;width:auto;margin:0;padding:0;border:0;background:transparent;font-size:.92rem}
+.ax-search input:focus{outline:none;border:0;box-shadow:none}
+.ax-top-actions{display:flex;align-items:center;gap:.6rem;margin-left:auto}
+.ax-icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--slate);
+  display:grid;place-items:center;cursor:pointer;font-family:inherit}
+.ax-icon-btn:hover{color:var(--blue);border-color:var(--blue)}
+.ax-cabinet{font-weight:700;font-size:.9rem;color:var(--ink);background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius-pill);padding:.45rem .9rem;white-space:nowrap}
+.ax-content{padding:32px;width:100%;max-width:1240px;margin:0 auto}
+.ax-content .container{max-width:100%;margin:0;padding:0}
+.ax-back{margin:0 0 .8rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.ax-back .link{color:var(--slate);font-weight:600;font-size:.9rem;padding:.3rem .5rem;border-radius:8px}
+.ax-back .link:hover{color:var(--blue);background:var(--blue-soft)}
+@media (max-width:860px){
+  .ax-side{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .18s ease;
+    box-shadow:var(--shadow-lg)}
+  .ax-content{padding:20px 16px}
+  .ax-top{padding:0 1rem}
+  .ax-cabinet{display:none}
+}
+
+/* ============================ PHASE 2 — CONTENU INTERNE (Jinja) ============================
+   Harmonisation du contenu des pages metier, scopee a .ax-content uniquement
+   pour ne pas affecter les pages publiques (landing / auth hors shell). */
+.ax-content h1{font-size:clamp(1.55rem,2.6vw,2rem);font-weight:850;color:var(--ink);margin:0 0 1rem}
+.ax-content h2{font-size:1.18rem;font-weight:800;color:var(--ink);margin:0 0 .8rem}
+.ax-content h3{font-size:1rem;font-weight:750;color:var(--ink)}
+.ax-content .mission-head{align-items:center;margin-bottom:1rem}
+.ax-content .mission-head h1{margin:0}
+.ax-content .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:1.4rem 1.5rem;margin:1.1rem 0;overflow-x:auto}
+.ax-content .card{border-radius:var(--radius);padding:1.2rem 1.3rem}
+.ax-content .card-v{color:var(--ink)}
+.ax-content .cards{gap:1.1rem;margin:.6rem 0 1.1rem}
+/* Navigation secondaire (ex-rangée de chips de mission.html) */
+.ax-content .ax-subnav{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;width:100%;
+  margin-top:.9rem;padding:.7rem;background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.ax-content .ax-subnav .chip{transition:border-color .12s,color .12s,background .12s}
+.ax-content .ax-subnav a.chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.ax-content .chips .chip{background:#fff}
+/* Tableaux : en-tete clair, lignes separees, defilement horizontal contenu */
+.ax-content table{border-collapse:collapse}
+.ax-content table.grid,.ax-content table.mini,.ax-content table.sampler,.ax-content table.releve,
+.ax-content table.heat{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.ax-content table.grid th,.ax-content table.mini th{background:#f2f5fa;color:var(--ink);
+  border-bottom:1px solid var(--line);white-space:nowrap}
+.ax-content table.grid td,.ax-content table.mini td{border-bottom:1px solid var(--line-2);vertical-align:middle}
+.ax-content table.grid tbody tr:hover{background:#fafbfe}
+/* Formulaires dans le contenu */
+.ax-content label{color:var(--slate)}
+.ax-content input,.ax-content select,.ax-content textarea{border-radius:var(--radius-sm);background:#fbfcfe}
+.ax-content input:focus,.ax-content select:focus,.ax-content textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.ax-content .btn-primary{border-radius:var(--radius-pill)}
+.ax-content .btn-sm{border-radius:var(--radius-pill)}
+.ax-content .badge,.ax-content .tag{white-space:nowrap}
+.ax-content ul,.ax-content ol{padding-left:1.2rem}
+.ax-content li{margin:.25rem 0}
+.ax-content .banner{border-radius:var(--radius-sm)}
+.ax-content .doc-preview{border-radius:var(--radius-sm)}
+.ax-content .cycle-row,.ax-content .cycles-edit>*{background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:1.1rem 1.3rem;margin:.7rem 0}
+.ax-content .rapport{border-bottom:1px solid var(--line-2)}
+/* Hamburger mobile : masque sur desktop */
+.ax-burger{display:none;width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;color:var(--ink);place-items:center;cursor:pointer;font-family:inherit;padding:0}
+.ax-burger:hover{color:var(--blue);border-color:var(--blue)}
+@media (max-width:860px){
+  .ax-burger{display:grid}
+  .ax-side.open{transform:none}
+  body.ax-nav-open::after{content:"";position:fixed;inset:0;background:rgba(11,21,51,.45);z-index:35}
+  .ax-top{gap:.6rem}
+  .ax-search{flex:1 1 auto;min-width:0;max-width:none}
+  .ax-search input{min-width:0;width:100%}
+  .ax-top-actions{flex:0 0 auto;margin-left:0}
+  .ax-icon-btn{flex:0 0 38px}
+}
+@media (max-width:640px){
+  .ax-content .cards,.ax-content .grid2,.ax-content .grid{grid-template-columns:1fr}
+  .ax-content .panel{padding:1.1rem 1rem;border-radius:16px}
+  .ax-content .mission-head{flex-direction:column;align-items:flex-start}
+  .ax-content h1{font-size:1.45rem}
+  .ax-content .row{flex-wrap:wrap}
+}

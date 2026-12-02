@@ -1,19 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ mission.intitule }} · AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span></div>
-  <nav>
-    <a class="link" href="/missions">← Missions</a>
-    <span class="pill">{{ user.nom_complet or user.email }}</span>
-    <a class="link" href="/vue/langue/{{ 'en' if lang == 'fr' else 'fr' }}">{{ 'EN' if lang == 'fr' else 'FR' }}</a>
-       <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a>
-  </nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/missions">← Missions</a></p>
   <div class="mission-head">
     <h1>{{ mission.intitule }}</h1>
-    <div class="chips"><a class="chip" href="/missions/{{ mission.id }}/vue/cycles" style="text-decoration:none">{{ t('ws.cycles', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/rapprochement" style="text-decoration:none">{{ t('ws.rapprochement', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/fraude" style="text-decoration:none">{{ t('ws.fraude', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/balance-agee/clients" style="text-decoration:none">{{ t('ws.balance_agee_clients', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/balance-agee/fournisseurs" style="text-decoration:none">{{ t('ws.balance_agee_frs', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/cadrage-dsn" style="text-decoration:none">{{ t('ws.dsn', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/analyse-tva" style="text-decoration:none">{{ t('ws.tva', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/acceptation" style="text-decoration:none">{{ t('ws.acceptation', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/planification" style="text-decoration:none">{{ t('ws.planification', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/echantillonnage" style="text-decoration:none">{{ t('ws.echantillonnage', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/confirmations" style="text-decoration:none">{{ t('ws.confirmations', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/documents" style="text-decoration:none">{{ t('ws.documents', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/risques" style="text-decoration:none">{{ t('ws.risques', lang) }} →</a>
+    <nav class="chips ax-subnav" aria-label="Modules de la mission"><a class="chip" href="/missions/{{ mission.id }}/vue/cycles" style="text-decoration:none">{{ t('ws.cycles', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/rapprochement" style="text-decoration:none">{{ t('ws.rapprochement', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/fraude" style="text-decoration:none">{{ t('ws.fraude', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/balance-agee/clients" style="text-decoration:none">{{ t('ws.balance_agee_clients', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/balance-agee/fournisseurs" style="text-decoration:none">{{ t('ws.balance_agee_frs', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/cadrage-dsn" style="text-decoration:none">{{ t('ws.dsn', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/analyse-tva" style="text-decoration:none">{{ t('ws.tva', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/acceptation" style="text-decoration:none">{{ t('ws.acceptation', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/planification" style="text-decoration:none">{{ t('ws.planification', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/echantillonnage" style="text-decoration:none">{{ t('ws.echantillonnage', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/confirmations" style="text-decoration:none">{{ t('ws.confirmations', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/documents" style="text-decoration:none">{{ t('ws.documents', lang) }} →</a><a class="chip" href="/missions/{{ mission.id }}/vue/risques" style="text-decoration:none">{{ t('ws.risques', lang) }} →</a>
       <span class="tag">{{ mission.referentiel }}</span>
       <span class="tag" style="background:#fff4e0;color:#8a5a00" title="Type de mission — {{ type_categorie_lib }}">{{ type_def.libelle }}</span>
       {% if mission.type_mission == 'CSRD_ESG' %}<a class="chip" href="/missions/{{ mission.id }}/vue/csrd" style="text-decoration:none;background:#e7f7ef;color:#127a4e">Durabilité (CSRD) →</a>{% endif %}
@@ -24,7 +17,7 @@
       <span class="chip">{{ mission.devise }}</span>
       <span class="badge">{{ mission.statut }}</span>
       {% if normes %}<span class="chip" title="Normes d'audit applicables">Normes : {{ normes|join(', ') }}</span>{% endif %}
-    </div>
+    </nav>
   </div>
 
   <section class="cards">

@@ -68,6 +68,31 @@ export function RiskDonut({ data, order }) {
   );
 }
 
+/* Donut multi-segments générique (même technique strokeDasharray que RiskDonut).
+   segments : [{ key, label, value, color }] — valeurs réelles, parts proportionnelles.
+   Total à 0 : anneau vide (piste seule), le centre affiche centerMain/centerSub. */
+export function MultiDonut({ segments = [], centerMain, centerSub, ariaLabel = "Répartition", size = 126 }) {
+  const total = segments.reduce((a, s) => a + (s.value || 0), 0);
+  const [on, setOn] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setOn(true), 120); return () => clearTimeout(t); }, []);
+  const R = 62, C = 2 * Math.PI * R;
+  let acc = 0;
+  return (
+    <svg viewBox="0 0 160 160" className="ax-multidonut" style={{ width: size, height: size }} role="img" aria-label={ariaLabel}>
+      <circle cx="80" cy="80" r={R} fill="none" stroke="#EEF2F8" strokeWidth="18" />
+      {total > 0 && segments.map((s) => {
+        const n = s.value || 0; if (!n) return null;
+        const len = (n / total) * C, off = acc; acc += len;
+        return <circle key={s.key || s.label} cx="80" cy="80" r={R} fill="none" stroke={s.color} strokeWidth="18" strokeLinecap="butt"
+          strokeDasharray={`${on ? Math.max(len - 3, 0) : 0} ${C}`} strokeDashoffset={-off}
+          transform="rotate(-90 80 80)" style={{ transition: "stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)" }} />;
+      })}
+      {centerMain != null && <text x="80" y={centerSub ? 78 : 86} textAnchor="middle" className="donut-n">{centerMain}</text>}
+      {centerSub && <text x="80" y="98" textAnchor="middle" className="donut-l">{centerSub}</text>}
+    </svg>
+  );
+}
+
 /* Anneau de progression (quotas, avancement). */
 export function Ring({ value, max, size = 92, color = "#2F5BFF", children }) {
   const [on, setOn] = useState(false);
