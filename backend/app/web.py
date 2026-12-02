@@ -47,6 +47,7 @@ from app.models.echantillonnage import SampleItem
 from app.models.lcbft import DeclarationSoupcon, DossierLCBFT
 from app.models.mission import Cycle, Mission, MissionDiligence
 from app.models.planification import AffectationEquipe, Jalon, LigneBudget, PlanMission
+from app.models.portail_message import MessagePortail
 from app.models.programme import ProcedureAudit
 from app.models.rapprochement import RapprochementBancaire
 from app.models.user import Role as _Role
@@ -2033,9 +2034,34 @@ def portail_mission(mission_id: int, request: Request, db: Session = Depends(get
     mission = _portail_mission(db, mission_id, user)
     cycles = db.query(Cycle).filter_by(mission_id=mission_id).order_by(Cycle.code).all()
     docs = document_service.lister(db, mission_id)
+    messages = db.query(MessagePortail).filter_by(mission_id=mission_id).order_by(MessagePortail.id.asc()).all()
+    # Le client ouvre la page : les messages du cabinet sont marqués lus.
+    modifie = False
+    for m in messages:
+        if m.auteur_role == "cabinet" and not m.lu:
+            m.lu = True
+            modifie = True
+    if modifie:
+        db.commit()
     return _templates.TemplateResponse(request, "portail_mission.html", {
         "lang": user.lang, "user": user, "mission": mission, "cycles": cycles, "docs": docs,
+        "messages": messages,
         "err": request.query_params.get("err")})
+
+
+@router.post("/portail/missions/{mission_id}/messages", include_in_schema=False)
+async def portail_message_creer(mission_id: int, request: Request, db: Session = Depends(get_db)):
+    user = _user_or_redirect(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    _portail_mission(db, mission_id, user)  # cloisonnement
+    form = await request.form()
+    corps = str(form.get("corps", "")).strip()
+    if corps:
+        db.add(MessagePortail(mission_id=mission_id, auteur_id=user.id, auteur_role="client", corps=corps, lu=False))
+        journaliser(db, user_id=user.id, action="portail.message.client", objet="mission", detail=str(mission_id))
+        db.commit()
+    return RedirectResponse(f"/portail/missions/{mission_id}", status_code=302)
 
 
 @router.post("/portail/missions/{mission_id}/documents/upload", include_in_schema=False)

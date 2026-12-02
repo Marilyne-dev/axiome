@@ -1,0 +1,43 @@
+/* AXIOME Phase 2 — Dashboard : styles des nouveaux blocs à données réelles
+   (MultiDonut, échéances, activité) et responsive mobile.
+   Importé uniquement depuis Dashboard.jsx ; ne modifie pas dashboard.css. */
+
+/* --- MultiDonut (DashViz) --- */
+.ax-multidonut{flex:none;display:block}
+.ax-multidonut .donut-n{font-family:var(--disp);font-size:30px;font-weight:700;fill:var(--ink)}
+.ax-multidonut .donut-l{font-size:12px;fill:var(--slate)}
+.ax-donut-empty{margin:0;font-size:13.5px}
+
+/* --- Échéances réelles --- */
+.ax-deadline-main{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ax-deadline-main a{color:inherit;text-decoration:none;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-deadline-main a:hover{text-decoration:underline}
+.ax-deadline-mission{color:var(--slate);font-size:12px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* --- Activité récente réelle --- */
+.ax-act-main{min-width:0}
+.ax-act-main b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-act-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ax-act-dot.violet{background:#7C5CFC}
+
+/* --- Responsive ≤ 640px : donuts en colonne, aucun débordement horizontal --- */
+@media (max-width:640px){
+  .ax-donut-row{flex-direction:column;align-items:flex-start;gap:14px}
+  .ax-donut-row .ax-leg{width:100%}
+  .ax-donut-row .ax-multidonut{align-self:center}
+  .ax-deadlines li,.ax-activity li{min-width:0;max-width:100%}
+  .ax-deadline-main a,.ax-deadline-mission,
+  .ax-act-main b,.ax-act-main small{max-width:100%}
+  .ax-dash-actions{flex-wrap:wrap}
+  .ax-esg-body p{max-width:100%}
+}
+
+/* 360–412px : contenir strictement dans la largeur de l'écran */
+@media (max-width:412px){
+  .ax-dash{overflow-x:hidden}
+  .ax-grid-3,.ax-grid-2{min-width:0}
+  .ax-grid-3>*,.ax-grid-2>*{min-width:0}
+  .ax-date-tag{padding:3px 6px}
+}

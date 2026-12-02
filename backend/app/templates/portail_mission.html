@@ -1,14 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Dossier · Portail client{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span>
-    <span class="pill">Portail client</span></div>
-  <nav><a class="link" href="/portail">← Mes dossiers</a>
-       <a class="link" href="/vue/langue/{{ 'en' if lang == 'fr' else 'fr' }}">{{ 'EN' if lang == 'fr' else 'FR' }}</a>
-       <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a></nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/portail">← Mes dossiers</a></p>
   <div class="mission-head"><h1>{{ mission.intitule }}</h1>
     <div class="chips">
       <span class="chip">{{ mission.referentiel }}</span>
@@ -50,5 +45,21 @@
       <p class="muted small">Formats acceptés : PDF, Excel, Word, CSV, images. Max 25 Mo.</p>
     </section>
   </div>
+
+  <section class="panel">
+    <h2>Messagerie avec le cabinet</h2>
+    {% for m in messages %}
+    <div class="message">
+      <p><strong>{% if m.auteur_role == 'cabinet' %}Cabinet{% else %}Vous{% endif %}</strong>
+      <span class="muted small">{{ m.created_at.strftime('%d/%m/%Y %H:%M') if m.created_at else '' }}</span></p>
+      <p>{{ m.corps }}</p>
+    </div>
+    {% else %}<p class="muted">Aucun message pour le moment.</p>{% endfor %}
+    <hr>
+    <form method="post" action="/portail/missions/{{ mission.id }}/messages" class="row">
+      <textarea name="corps" required placeholder="Écrire un message au cabinet…" rows="3" style="flex:1"></textarea>
+      <button class="btn-primary" type="submit">Envoyer</button>
+    </form>
+  </section>
 </main>
 {% endblock %}

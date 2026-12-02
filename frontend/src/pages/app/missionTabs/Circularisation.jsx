@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useAsync from "../../../components/app/useAsync.js";
-import { confirmationRecue, creerConfirmation, getConfirmations, relancerConfirmation, supprimerConfirmation } from "../../../api.js";
+import { confirmationRecue, creerConfirmation, getConfirmations, getRelancesDues, lancerRelancesAuto, relancerConfirmation, supprimerConfirmation } from "../../../api.js";
 import { ErrorBox, Loading, Progress } from "../../../components/app/ui.jsx";
 import { FIcon, FormAlert, useToast } from "../../../components/app/FormKit.jsx";
 import QuickAdd from "./QuickAdd.jsx";
@@ -14,6 +14,17 @@ const date = (iso) => (iso ? new Date(iso).toLocaleDateString("fr-FR") : "—");
 /* Circularisation : demandes de confirmation aux tiers, relances et réceptions. */
 export default function Circularisation({ m }) {
   const l = useAsync(() => getConfirmations(m.id), [m.id]);
+  const dues = useAsync(() => getRelancesDues(m.id), [m.id]);
+  const [relanceAuto, setRelanceAuto] = useState(false);
+  const lancerAuto = async () => {
+    setRelanceAuto(true); setErr("");
+    try {
+      const r = await lancerRelancesAuto(m.id);
+      await Promise.all([l.reload(), dues.reload()]);
+      show(r.relancees > 0 ? `${r.relancees} relance(s) automatique(s) envoyée(s)` : "Aucune confirmation à relancer");
+    } catch (e) { setErr(e.message); }
+    setRelanceAuto(false);
+  };
   const [open, setOpen] = useState(false); const [busy, setBusy] = useState(""); const [err, setErr] = useState("");
   const [aSupprimer, setASupprimer] = useState(0); const [toast, show] = useToast();
   const rows = l.data || [];
@@ -48,6 +59,21 @@ export default function Circularisation({ m }) {
             <div className="ck"><span>Envoyées</span><b>{nb("envoyee")}</b></div>
             <div className="ck"><span>Relancées</span><b>{nb("relancee")}</b></div>
             <div className="ck ck-ok"><span>Reçues</span><b>{recues}</b></div>
+          </div>
+          <div className="app-card" style={{ marginBottom: 16 }}>
+            <div className="card-h"><h3>Relances automatiques</h3>
+              <span className="chip">Délai : {dues.data?.delai_jours ?? 7} jours sans réponse</span></div>
+            <p className="muted" style={{ padding: "0 16px" }}>
+              {dues.loading && !dues.data ? "Vérification des relances dues…"
+                : dues.data && dues.data.dues.length > 0
+                  ? `${dues.data.dues.length} confirmation(s) sans réponse depuis plus de ${dues.data.delai_jours} jours : ${dues.data.dues.map((d) => `${d.tiers} (${d.jours_sans_reponse} j)`).join(", ")}.`
+                  : "Aucune confirmation en attente depuis plus de 7 jours : rien à relancer."}
+            </p>
+            <p style={{ padding: "0 16px 16px", margin: 0 }}>
+              <button type="button" className="btn btn-primary" disabled={relanceAuto || !(dues.data?.dues.length > 0)} onClick={lancerAuto}>
+                {relanceAuto ? <><i className="spin" />Relances en cours…</> : "Lancer les relances automatiques"}
+              </button>
+            </p>
           </div>
           <div className="app-card">
             <div className="card-h"><h3>Suivi des confirmations</h3>{rows.length > 0 && <span className="chip">{recues} / {rows.length} reçues</span>}</div>

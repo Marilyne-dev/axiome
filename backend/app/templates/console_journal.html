@@ -1,15 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Journal — {{ cabinet.nom }} · Console AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span><span class="pill">Éditeur</span></div>
-  <nav>
-    <a class="link" href="/console">← Console</a>
-    <span class="pill">{{ user.nom_complet or user.email }}</span>
-    <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a>
-  </nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/console">← Console</a></p>
   <div class="mission-head"><div><div class="eyebrow">Journal d'activité</div><h1>{{ cabinet.nom }}</h1></div>
     <div class="chips"><span class="chip">{{ entrees | length }} entrées</span></div></div>
   <p class="muted small">Dernières actions des utilisateurs du cabinet (200 plus récentes).</p>

@@ -1,14 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Pilotage · AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span></div>
-  <nav><a class="link" href="/dashboard">Tableau de bord</a>
-       <a class="link" href="/missions">Missions</a>
-       <span class="pill">{{ user.nom_complet or user.email }}</span>
-       <a class="link" href="/vue/langue/{{ 'en' if lang == 'fr' else 'fr' }}">{{ 'EN' if lang == 'fr' else 'FR' }}</a>
-       <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a></nav>
-</header>
+
 <main class="container">
   <h1>{{ t('page.pilotage', lang) }}</h1>
 

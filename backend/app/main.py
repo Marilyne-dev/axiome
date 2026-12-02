@@ -26,6 +26,7 @@ from app.api import (
     routes_confirmations,
     routes_console_billing,
     routes_controle_interne,
+    routes_documents,
     routes_echantillon,
     routes_espace,
     routes_excel,
@@ -35,9 +36,11 @@ from app.api import (
     routes_import,
     routes_lcbft,
     routes_planification,
+    routes_portail,
     routes_programme,
     routes_public,
     routes_rapports,
+    routes_recommandations,
     routes_risques,
     routes_seuils,
     routes_taches,
@@ -74,6 +77,9 @@ app.include_router(routes_programme.router, dependencies=[Depends(garde_cycle)])
 app.include_router(routes_feuilles.router, dependencies=[Depends(garde_cycle)])
 app.include_router(routes_echantillon.router, dependencies=[Depends(garde_cycle)])
 app.include_router(routes_confirmations.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_recommandations.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_documents.router, dependencies=[Depends(garde_mission)])
+app.include_router(routes_portail.router, dependencies=[Depends(garde_mission)])
 app.include_router(routes_import.router, dependencies=[Depends(garde_mission)])
 app.include_router(routes_excel.router, dependencies=[Depends(garde_mission)])
 app.include_router(routes_seuils.router, dependencies=[Depends(garde_mission)])

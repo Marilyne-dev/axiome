@@ -1,6 +1,8 @@
 """Schémas Phase 4 — Modules 7 à 12."""
 from __future__ import annotations
 
+from datetime import date
+
 from pydantic import BaseModel, Field
 
 
@@ -70,3 +72,22 @@ class SampleItemIn(BaseModel):
 class ConfirmationIn(BaseModel):
     tiers: str
     type_tiers: str = "banque"        # banque|client|fournisseur|avocat|assurance|fiscal|social
+
+
+# --- Module 24 : Recommandations ---
+class RecommendationIn(BaseModel):
+    constat: str = Field(min_length=1)
+    recommandation: str = Field(min_length=1)
+    plan_action: str = ""
+    priorite: str = "normale"
+    responsable: str = ""
+    echeance: date | None = None
+
+
+class RecommendationStatutIn(BaseModel):
+    statut: str
+
+
+# --- Module 19 : Messagerie portail ---
+class MessagePortailIn(BaseModel):
+    corps: str = Field(min_length=1)

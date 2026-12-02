@@ -116,3 +116,42 @@ export const creerConversation = () => authed("/ia/conversations", { method: "PO
 export const getConversation = (id) => authed(`/ia/conversations/${id}`);
 export const envoyerMessageIa = (id, contenu, contexte = "") => authed(`/ia/conversations/${id}/messages`, { method: "POST", body: { contenu, contexte } });
 export const supprimerConversation = (id) => authed(`/ia/conversations/${id}`, { method: "DELETE" });
+
+// ---- Module 12 : confirmations externes (circularisation) ----
+export const getConfirmations = (id) => authed(`/missions/${id}/confirmations`);
+export const creerConfirmation = (id, body) => authed(`/missions/${id}/confirmations`, { method: "POST", body });
+export const relancerConfirmation = (id, cid) => authed(`/missions/${id}/confirmations/${cid}/relancer`, { method: "POST" });
+export const confirmationRecue = (id, cid) => authed(`/missions/${id}/confirmations/${cid}/recue`, { method: "POST" });
+export const supprimerConfirmation = (id, cid) => authed(`/missions/${id}/confirmations/${cid}`, { method: "DELETE" });
+export const getRelancesDues = (id) => authed(`/missions/${id}/confirmations/relances-dues`);
+export const lancerRelancesAuto = (id) => authed(`/missions/${id}/confirmations/relances-automatiques`, { method: "POST" });
+
+// ---- Module 24 : recommandations / plans d'action ----
+export const getRecommandations = (id) => authed(`/missions/${id}/recommandations`);
+export const creerRecommandation = (id, body) => authed(`/missions/${id}/recommandations`, { method: "POST", body });
+export const majRecommandation = (id, rid, body) => authed(`/missions/${id}/recommandations/${rid}`, { method: "PUT", body });
+export const statutRecommandation = (id, rid, statut) => authed(`/missions/${id}/recommandations/${rid}/statut`, { method: "PATCH", body: { statut } });
+export const supprimerRecommandation = (id, rid) => authed(`/missions/${id}/recommandations/${rid}`, { method: "DELETE" });
+
+// ---- Module 16 : GED et versions de documents ----
+export const getDocumentsMission = (id) => authed(`/missions/${id}/documents`);
+export const ajouterVersionDocument = (id, docId, fichier) => { const f = new FormData(); f.append("fichier", fichier); return authed(`/missions/${id}/documents/${docId}/versions`, { method: "POST", body: f }); };
+export const getVersionsDocument = (id, docId) => authed(`/missions/${id}/documents/${docId}/versions`);
+
+// ---- Module 19 : messagerie du portail client (vue cabinet) ----
+export const getMessagesPortail = (id) => authed(`/missions/${id}/messages`);
+export const envoyerMessagePortail = (id, corps) => authed(`/missions/${id}/messages`, { method: "POST", body: { corps } });
+export const marquerMessagesLus = (id) => authed(`/missions/${id}/messages/lu`, { method: "POST" });
+
+// ---- Module 13 : score de fraude explicable ----
+export const getScoreFraude = (id) => authed(`/missions/${id}/fraude/score`);
+
+// ---- Espace : pages dédiées du menu et en-tête ----
+export const getDocumentsEspace = () => authed("/espace/documents");
+export const getPreuves = () => authed("/espace/preuves");
+export const getRisquesEspace = () => authed("/espace/risques");
+export const getRevues = () => authed("/espace/revues");
+export const getRapportsEspace = () => authed("/espace/rapports");
+export const rechercherEspace = (q) => authed(`/espace/recherche?q=${encodeURIComponent(q)}`);
+export const getNotifications = () => authed("/espace/notifications");
+export const getCabinets = () => authed("/espace/cabinets");

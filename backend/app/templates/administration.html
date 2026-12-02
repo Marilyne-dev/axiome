@@ -1,13 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Administration du cabinet · AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span></div>
-  <nav><a class="link" href="/dashboard">{{ t('nav.dashboard', lang) }}</a>
-       <a class="link" href="/espace/abonnement">Abonnement</a>
-       <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a></nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/espace/abonnement">Abonnement</a></p>
   <div class="mission-head"><h1>Administration du cabinet</h1></div>
 
   {% if not cabinet %}

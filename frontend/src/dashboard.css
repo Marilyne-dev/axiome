@@ -112,7 +112,27 @@
 .ax-esg-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18);margin-bottom:8px}
 .ax-esg-body h3{font-family:var(--disp);font-size:19px;margin:0 0 4px}
 .ax-esg-body p{font-size:13px;color:#D1FAE5;margin:0 0 12px;max-width:34ch}
-@media (max-width:1100px){.ax-grid-3,.ax-grid-2,.ax-mission-grid{grid-template-columns:1fr}}
+/* Tablette (<=1100px) : passage progressif en 2 colonnes avant la colonne unique */
+@media (max-width:1100px){
+  .ax-grid-3{grid-template-columns:repeat(2,1fr)}
+  .ax-mission-grid{grid-template-columns:repeat(2,1fr)}
+  .ax-grid-2{grid-template-columns:1fr}
+}
+/* Mobile (<=700px) : colonne unique + donut centré en colonne */
+@media (max-width:700px){
+  .ax-grid-3,.ax-mission-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .ax-donut-row{flex-direction:column;align-items:center;text-align:center}
+  .ax-leg{width:100%;max-width:320px}
+  .ax-dash-actions{flex-wrap:wrap}
+}
+/* Petit Android (<=480px) : barres de cycles compactes, en-tête dashboard empilé */
+@media (max-width:480px){
+  .ax-cycle-row{grid-template-columns:84px 1fr 36px;font-size:12.5px;gap:8px}
+  .ax-dash-head{flex-direction:column;align-items:flex-start}
+  .ax-dash-head h1{font-size:22px}
+}
 .ax-mission-grid{display:grid;grid-template-columns:1.1fr .8fr 1.1fr;gap:18px}
 .ax-cycles-bars{display:grid;gap:10px;margin-top:8px}
 .ax-cycle-row{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;font-size:13px}

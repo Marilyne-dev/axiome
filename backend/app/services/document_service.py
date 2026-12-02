@@ -32,17 +32,19 @@ def _dossier_mission(mission_id: int) -> Path:
     return d
 
 
-def enregistrer(db: Session, mission_id: int, fichier: UploadFile,
-                cycle_code: str = "", user_id: int | None = None) -> Document:
-    """Enregistre une pièce : validation, écriture disque, ligne Document."""
+def _ecrire_fichier(mission_id: int, fichier: UploadFile) -> tuple[str, str, int, Path]:
+    """Valide et écrit le fichier sur disque ; retourne (nom, ext, taille, chemin)."""
     nom_original = Path(fichier.filename or "piece").name  # neutralise tout chemin
     ext = Path(nom_original).suffix.lower()
     if ext not in EXTENSIONS_AUTORISEES:
         raise UploadInvalide(f"Extension non autorisée : {ext or '(aucune)'}")
-
     cible = _dossier_mission(mission_id) / f"{uuid.uuid4().hex}{ext}"
     taille_max = settings.max_upload_mb * 1024 * 1024
     taille = 0
+    try:
+        fichier.file.seek(0)
+    except Exception:
+        pass
     with cible.open("wb") as sortie:
         while chunk := fichier.file.read(1024 * 1024):
             taille += len(chunk)
@@ -51,15 +53,53 @@ def enregistrer(db: Session, mission_id: int, fichier: UploadFile,
                 cible.unlink(missing_ok=True)
                 raise UploadInvalide(f"Fichier trop volumineux (max {settings.max_upload_mb} Mo)")
             sortie.write(chunk)
+    return nom_original, ext, taille, cible
 
+
+def enregistrer(db: Session, mission_id: int, fichier: UploadFile,
+                cycle_code: str = "", user_id: int | None = None) -> Document:
+    """Enregistre une pièce : validation, écriture disque, ligne Document."""
+    nom_original, ext, taille, cible = _ecrire_fichier(mission_id, fichier)
     doc = Document(
         mission_id=mission_id, nom=nom_original,
         chemin=str(cible.relative_to(settings.storage_dir)),
         type_doc=ext.lstrip("."), content_type=fichier.content_type or "",
         taille=taille, cycle_code=cycle_code or "", uploaded_by=user_id,
+        version=1, racine_id=None,
     )
     db.add(doc); db.commit(); db.refresh(doc)
     return doc
+
+
+def racine_de(doc: Document) -> int:
+    return doc.racine_id or doc.id
+
+
+def historique(db: Session, doc: Document) -> list[Document]:
+    """Toutes les versions de la racine du document, triées par version croissante."""
+    racine = racine_de(doc)
+    rows = (db.query(Document).filter(Document.mission_id == doc.mission_id)
+            .filter((Document.id == racine) | (Document.racine_id == racine))
+            .order_by(Document.version.asc(), Document.id.asc()).all())
+    return rows
+
+
+def nouvelle_version(db: Session, doc: Document, fichier: UploadFile,
+                     user_id: int | None = None) -> Document:
+    """Crée une nouvelle version d'un document existant (nouvelle ligne, même racine)."""
+    racine = racine_de(doc)
+    versions = historique(db, doc)
+    max_version = max((d.version or 1 for d in versions), default=doc.version or 1)
+    nom_original, ext, taille, cible = _ecrire_fichier(doc.mission_id, fichier)
+    nouveau = Document(
+        mission_id=doc.mission_id, nom=nom_original or doc.nom,
+        chemin=str(cible.relative_to(settings.storage_dir)),
+        type_doc=ext.lstrip("."), content_type=fichier.content_type or "",
+        taille=taille, cycle_code=doc.cycle_code or "", uploaded_by=user_id,
+        version=max_version + 1, racine_id=racine,
+    )
+    db.add(nouveau); db.commit(); db.refresh(nouveau)
+    return nouveau
 
 
 def lister(db: Session, mission_id: int, cycle_code: str | None = None) -> list[Document]:

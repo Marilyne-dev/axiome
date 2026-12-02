@@ -1,13 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Portail client · AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span>
-    <span class="pill">Portail client</span></div>
-  <nav><a class="link" href="/vue/langue/{{ 'en' if lang == 'fr' else 'fr' }}">{{ 'EN' if lang == 'fr' else 'FR' }}</a>
-       <span class="pill">{{ user.nom_complet or user.email }}</span>
-       <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a></nav>
-</header>
+
 <main class="container">
   <div class="mission-head"><h1>{% if client %}{{ client.raison_sociale }}{% else %}Vos dossiers{% endif %}</h1>
     <div class="chips"><span class="chip">{{ missions|length }} dossier(s)</span></div>

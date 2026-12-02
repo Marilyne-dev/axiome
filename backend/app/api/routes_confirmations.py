@@ -10,6 +10,7 @@ from app.models.audit import Confirmation
 from app.models.mission import Mission
 from app.models.user import User
 from app.schemas.audit_phase4 import ConfirmationIn
+from app.services import confirmation_service
 from app.services.audit_service import journaliser
 
 router = APIRouter(prefix="/missions/{mission_id}/confirmations", tags=["confirmations"])
@@ -43,6 +44,24 @@ def creer(mission_id: int, data: ConfirmationIn, db: Session = Depends(get_db),
     journaliser(db, user_id=user.id, action="confirmation.create", objet="mission", detail=data.tiers)
     db.commit(); db.refresh(c)
     return {"id": c.id, "tiers": c.tiers, "type_tiers": c.type_tiers, "statut": c.statut}
+
+
+@router.get("/relances-dues")
+def relances_dues(mission_id: int, db: Session = Depends(get_db),
+                  _=Depends(require_permission("mission:read"))) -> dict:
+    _assert_mission(db, mission_id)
+    dues = confirmation_service.relances_dues(db, mission_id)
+    return {"delai_jours": confirmation_service.DELAI_RELANCE_JOURS,
+            "dues": [{"id": d["id"], "tiers": d["tiers"], "type_tiers": d["type_tiers"],
+                      "jours_sans_reponse": d["jours_sans_reponse"], "nb_relances": d["nb_relances"]} for d in dues]}
+
+
+@router.post("/relances-automatiques")
+def relances_automatiques(mission_id: int, db: Session = Depends(get_db),
+                          user: User = Depends(require_permission("mission:write"))) -> dict:
+    _assert_mission(db, mission_id)
+    relancees = confirmation_service.relancer_automatiquement(db, mission_id, user.id)
+    return {"relancees": len(relancees), "ids": [c.id for c in relancees]}
 
 
 @router.post("/{conf_id}/relancer")

@@ -1,0 +1,244 @@
+/* ============================================================
+   AXIOME — Landing : alignements maquette client (Phase 1)
+   Classes préfixées lm- : aucun impact sur les styles existants.
+   Tokens maquette : navy #0B1533, cyan #06B6D4, cartes blanches
+   radius 18px, ombre douce.
+   ============================================================ */
+
+/* ---------- Nav : bouton "Demander une démo" (CTA plein cyan) ---------- */
+.lm-btn-demo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #06B6D4;
+  border: 1px solid #06B6D4;
+  color: #0B1533;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.lm-btn-demo:hover {
+  background: #22C3E6;
+  transform: translateY(-1px);
+}
+
+/* ---------- Hero : modale vidéo ---------- */
+.lm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(11, 21, 51, 0.72);
+  backdrop-filter: blur(4px);
+}
+.lm-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(11, 21, 51, 0.35);
+  padding: 32px 30px 28px;
+  text-align: center;
+  color: #0B1533;
+}
+.lm-modal-title {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0B1533;
+}
+.lm-modal-text {
+  margin: 0 0 22px;
+  color: #475569;
+  line-height: 1.55;
+}
+.lm-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: #06B6D4;
+  border: 1px solid #06B6D4;
+  color: #0B1533;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.lm-modal-close:hover {
+  background: #22C3E6;
+}
+
+/* ---------- Rangée des 5 promesses (sous le hero) ---------- */
+.lm-promesses {
+  background: #F8FAFC;
+  padding: 34px 0 10px;
+}
+.lm-promesses-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+.lm-promesse {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(11, 21, 51, 0.08);
+  padding: 20px 18px;
+}
+.lm-promesse-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(6, 182, 212, 0.12);
+  color: #0891B2;
+}
+.lm-promesse-label {
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.3;
+  color: #0B1533;
+}
+@media (max-width: 1024px) {
+  .lm-promesses-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .lm-promesses-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .lm-promesse {
+    padding: 16px 14px;
+  }
+}
+@media (max-width: 420px) {
+  .lm-promesses-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Section "Nos expertises" ---------- */
+.lm-expertises-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.lm-expertise {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(11, 21, 51, 0.08);
+  padding: 26px 24px;
+}
+.lm-expertise-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(6, 182, 212, 0.12);
+  color: #0891B2;
+  margin-bottom: 16px;
+}
+.lm-expertise h3 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0B1533;
+}
+.lm-expertise p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.55;
+}
+@media (max-width: 1024px) {
+  .lm-expertises-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* Mobile : grille compacte 2 colonnes (vue mobile de la maquette),
+   cartes resserrées ; colonne unique seulement en très petit écran. */
+@media (max-width: 640px) {
+  .lm-expertises-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .lm-expertise {
+    padding: 18px 14px;
+  }
+  .lm-expertise h3 {
+    font-size: 1rem;
+  }
+  .lm-expertise p {
+    font-size: 0.88rem;
+  }
+  .lm-expertise-ico {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 400px) {
+  .lm-expertises-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Hero + navigation : mobile (Phase 2) ---------- */
+@media (max-width: 640px) {
+  .hero {
+    padding: 52px 0 48px;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 9vw, 40px);
+    letter-spacing: -1px;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .hero p.sub {
+    font-size: 15.5px;
+  }
+  .hero .badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+  .lm-btn-demo {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+  }
+  .lm-modal-overlay {
+    padding: 12px;
+  }
+  .lm-modal {
+    padding: 24px 20px 22px;
+  }
+}
+@media (max-width: 480px) {
+  /* CTA pleine largeur empilés */
+  .hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

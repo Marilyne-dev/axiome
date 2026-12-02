@@ -1,18 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Offres · Console AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span>
-    <span class="pill">Console éditeur</span></div>
-  <nav>
-    <a class="link" href="/console">Cabinets</a>
-    <a class="link" href="/console/abonnements">Abonnements</a>
-    <a class="link" href="/console/offres"><b>Offres</b></a>
-    <span class="pill pill-role">{{ user.nom_complet }}</span>
-    <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a>
-  </nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/console">Cabinets</a> <a class="link" href="/console/abonnements">Abonnements</a> <a class="link" href="/console/offres"><b>Offres</b></a></p>
   <div class="mission-head">
     <div>
       <div class="eyebrow">Facturation</div>

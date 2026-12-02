@@ -1,15 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Boîte d'envoi · Console AXIOME{% endblock %}
 {% block body %}
-<header class="topbar">
-  <div class="brand"><span class="brand-mark">◆</span><span class="brand-name">AXIOME</span><span class="pill">Éditeur</span></div>
-  <nav>
-    <a class="link" href="/console">← Console</a>
-    <span class="pill">{{ user.nom_complet or user.email }}</span>
-    <a class="link" href="/logout">{{ t('nav.logout', lang) }}</a>
-  </nav>
-</header>
+
 <main class="container">
+  <p class="ax-back"><a class="link" href="/console">← Console</a></p>
   <div class="mission-head"><div><div class="eyebrow">Console éditeur</div><h1>Boîte d'envoi e-mail</h1></div></div>
   <p class="muted small">Sans serveur SMTP configuré, les e-mails (invitations, réinitialisations) sont
     archivés ici. Copiez le lien pour le transmettre au destinataire. Avec SMTP, l'envoi est automatique
